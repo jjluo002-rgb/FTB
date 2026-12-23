@@ -1,0 +1,4236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="x-builder-motto" content="Win Systematically." />
+  <title>PBO Floor-to-Book Field Collector (V2)</title>
+  <script>
+    (function(){try{if(localStorage.getItem('pbo_ftb_theme')==='dark'){document.documentElement.classList.add('fq-dark');document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();
+  </script>
+  <style>
+    /* PBO Floor-to-Book Inventory Suite — Shared Executive Styles (Light + Dark + Print) */
+:root {
+  --navy: #14284b;
+  --navy-2: #1f3b6e;
+  --gold: #c8a23e;
+  --gold-soft: rgba(200, 162, 62, 0.16);
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --card-2: #f8fafc;
+  --ink: #132033;
+  --muted: #526176;
+  --border: #d7e0ec;
+  --green: #15803d;
+  --green-bg: #dcfce7;
+  --green-ink: #166534;
+  --amber: #b45309;
+  --amber-bg: #fef3c7;
+  --amber-ink: #92400e;
+  --red: #b91c1c;
+  --red-bg: #fee2e2;
+  --red-ink: #991b1b;
+  --blue: #1d4ed8;
+  --blue-bg: #dbeafe;
+  --radius: 12px;
+  --shadow: 0 2px 10px rgba(16, 30, 56, 0.06);
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+
+html.fq-dark,
+[data-theme="dark"] {
+  --bg: #0f1623;
+  --card: #172133;
+  --card-2: #1d293e;
+  --ink: #e8e2d5;
+  --muted: #bfb8aa;
+  --border: #2c3b55;
+  --green: #1e6b43;
+  --green-bg: rgba(30, 107, 67, 0.28);
+  --green-ink: #86efac;
+  --amber: #d97706;
+  --amber-bg: rgba(217, 119, 6, 0.24);
+  --amber-ink: #fcd34d;
+  --red: #dc2626;
+  --red-bg: rgba(220, 38, 38, 0.24);
+  --red-ink: #fca5a5;
+  --blue: #60a5fa;
+  --blue-bg: rgba(59, 130, 246, 0.22);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Unified Executive Header */
+header.topbar {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+  color: #ffffff;
+  border-bottom: 4px solid var(--gold);
+  padding: 14px 18px;
+}
+.topbar-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand-col { min-width: 0; flex: 1 1 280px; }
+.fq-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.topbar h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+}
+.topbar .sub {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+  color: #dbe5f5;
+}
+.ver-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(200, 162, 62, 0.22);
+  border: 1px solid rgba(200, 162, 62, 0.72);
+  color: #fce8a8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ver-pill:hover { background: rgba(200, 162, 62, 0.34); }
+.nipr-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(220, 38, 38, 0.28);
+  border: 1px solid rgba(252, 165, 165, 0.7);
+  color: #fee2e2;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.hdr-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hdr-btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.82rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hdr-btn:hover { background: rgba(255, 255, 255, 0.22); }
+.hdr-btn-gold {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #14284b;
+}
+.hdr-btn-gold:hover { filter: brightness(1.06); }
+.hdr-btn-theme {
+  border: 1.5px solid var(--gold);
+}
+
+/* Main Shell & Cards */
+.wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 16px;
+}
+.wrap-narrow { max-width: 820px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Guardrail / Notice Banners */
+.banner {
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  border-left: 4px solid var(--gold);
+  background: var(--amber-bg);
+  color: var(--amber-ink);
+  font-size: 0.86rem;
+}
+.banner strong { font-weight: 700; }
+.banner-info {
+  border-left-color: var(--blue);
+  background: var(--blue-bg);
+  color: var(--ink);
+}
+
+/* Form Grid & Inputs */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+input[type="text"], input[type="date"], input[type="number"], input[type="search"], select, textarea {
+  width: 100%;
+  max-width: 100%;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 0.92rem;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--gold);
+  border-color: var(--gold);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:hover { filter: brightness(0.96); }
+.btn-primary { background: var(--navy-2); border-color: var(--navy-2); color: #ffffff; }
+.btn-gold { background: var(--gold); border-color: var(--gold); color: #14284b; }
+.btn-save { background: var(--green); border-color: var(--green); color: #f8fafc; }
+.btn-danger { background: var(--red); border-color: var(--red); color: #ffffff; }
+.btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+.btn-lg { padding: 12px 16px; font-size: 0.96rem; width: 100%; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Badges & Status Pills */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.b-ok { background: var(--green-bg); color: var(--green-ink); }
+.b-warn { background: var(--amber-bg); color: var(--amber-ink); }
+.b-err { background: var(--red-bg); color: var(--red-ink); }
+.b-info { background: var(--blue-bg); color: var(--ink); }
+.b-muted { background: var(--card-2); color: var(--muted); border: 1px solid var(--border); }
+
+/* KPI Strip */
+.kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: center;
+}
+.kpi-num { font-size: 1.45rem; font-weight: 800; line-height: 1.1; }
+.kpi-lbl { font-size: 0.74rem; color: var(--muted); margin-top: 3px; font-weight: 600; text-transform: uppercase; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 18, 32, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9500;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  max-width: 640px;
+  width: 100%;
+  max-height: 86vh;
+  overflow-y: auto;
+  padding: 18px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+.modal-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.modal-hdr h2 { margin: 0; font-size: 1.05rem; }
+
+/* Footer */
+footer.app-foot {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+  padding: 16px 12px 36px;
+}
+
+/* AR 25-50 Memo Paper & Clickable Amber Fillable Boxes */
+.memo-paper {
+  background: #ffffff !important;
+  color: #111111 !important;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11.5pt;
+  line-height: 1.38;
+  padding: 36px 42px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+.memo-paper table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9pt;
+  margin: 10px 0 14px;
+}
+.memo-paper th, .memo-paper td {
+  border: 1px solid #111111;
+  padding: 4px 5px;
+  text-align: left;
+  vertical-align: top;
+  word-break: break-word;
+}
+.memo-paper th { background: #e5e7eb; font-weight: 700; }
+.mp-blank {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #fef3c7;
+  border: 1.5px dashed #d97706;
+  color: #92400e;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mp-blank:hover { background: #fde68a; }
+.mp-active { box-shadow: 0 0 0 3px rgba(200, 162, 62, 0.55); }
+.sig-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-top: 38px;
+  page-break-inside: avoid;
+}
+.sig-block { padding-top: 36px; border-top: 1px solid #111111; font-size: 10.5pt; }
+
+/* Strict Mobile Vertical-Only Layout */
+@media (max-width: 720px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .topbar { padding: 12px 14px; }
+  .topbar h1 { font-size: 1.08rem; }
+  .wrap { padding: 10px; }
+  .memo-paper { padding: 16px; font-size: 10pt; }
+  .sig-grid { grid-template-columns: 1fr; }
+}
+
+/* Crisp White Print / PDF Rules */
+@media print {
+  html, body { background: #ffffff !important; color: #000000 !important; }
+  .noprint, .fq-noprint, header.topbar, footer.app-foot, .fq-btt { display: none !important; }
+  .wrap { max-width: 100%; padding: 0; margin: 0; }
+  .card { border: none; box-shadow: none; padding: 0; margin: 0; background: #ffffff !important; }
+  .memo-paper { border: none; padding: 0; max-width: 100%; }
+  .mp-blank { background: transparent !important; border: none !important; color: #000000 !important; padding: 0 !important; font-weight: 400 !important; }
+  .page-break { page-break-before: always; break-before: page; }
+  .evidence-card { page-break-inside: avoid; break-inside: avoid; }
+}
+
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .item-pill {
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .item-pill.st-partial { background: var(--amber-bg); color: var(--amber-ink); border-color: var(--amber); }
+    .item-pill.st-complete { background: var(--green-bg); color: var(--green-ink); border-color: var(--green); }
+    .item-pill.active { outline: 2.5px solid var(--gold); outline-offset: 1px; transform: scale(1.04); }
+    .photo-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--card-2);
+      margin-bottom: 12px;
+    }
+    .photo-box h3 { margin: 0 0 8px; font-size: 0.92rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .photo-thumb {
+      display: block;
+      width: 100%;
+      max-height: 260px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #0b1220;
+      margin-bottom: 8px;
+    }
+    .photo-empty {
+      padding: 22px 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .toggle-row input { width: 18px; height: 18px; accent-color: var(--navy-2); }
+    .cam-label { position: relative; overflow: hidden; }
+    .cam-label input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .print-only { display: none; }
+    @media print {
+      .screen-only { display: none !important; }
+      .print-only { display: block !important; }
+    }
+    /* FLEET-QOL-CSS:START */
+    /* Shared Offline HTML Fleet QoL Styles (Namespace: fq-*) */
+/* Version: 2.3.1 | Managed via /fleet-upgrade */
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+/* Uniform single-source controls: hide native fixed Back-to-Top pills and duplicate outside-More theme buttons */
+#topBtn.top-btn,
+button.top-btn[aria-label*="top" i],
+.back-to-top,
+#backToTop,
+[data-fq-hidden-btt="1"],
+[data-fq-hidden-theme="1"] {
+  display: none !important;
+}
+.fq-btt {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 9400;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 162, 62, 0.55);
+  background: rgba(20, 26, 36, 0.88);
+  color: #f4e6b8;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.18s ease, transform 0.18s ease, background 0.15s ease;
+}
+.fq-btt.fq-show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.fq-btt:hover, .fq-btt:focus-visible {
+  background: #1d293d;
+  outline: 2px solid #c8a23e;
+  outline-offset: 2px;
+}
+/* ===== Unified Executive Header Standard (PBO-DAR-SOP Gold Standard) ===== */
+body > header,
+body > .topbar,
+header.topbar,
+header.hero,
+header.hdr,
+.app > header,
+.shell > header {
+  background: linear-gradient(135deg, #14284b 0%, #1f3b6e 100%) !important;
+  color: #ffffff !important;
+  border-bottom: 4px solid #c8a23e !important;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+header h1,
+.topbar h1,
+.topbar .brand-title,
+header .brand-title {
+  color: #ffffff !important;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1.26;
+}
+header .sub,
+header .subtitle,
+header .brand-sub,
+header .hdr-sub,
+header .hero-sub,
+.topbar .brand-sub,
+.topbar .sub {
+  color: #dbe5f5 !important;
+}
+/* Uniform translucent gold-outline Version Pill right next to title (PBO-DAR-SOP standard) */
+header #verHistoryBtn,
+header #verBtn,
+header #btnVer,
+header #btnVerPill,
+header #verPillBtn,
+header #openVerBtn,
+header #btnVerHistory,
+header .ver-pill,
+header .ver-badge,
+header .ver-pill-btn,
+header .verPill,
+.topbar #verHistoryBtn,
+.topbar #verBtn,
+.topbar #btnVer,
+.topbar #btnVerPill,
+.topbar #verPillBtn,
+.topbar #openVerBtn,
+.topbar #btnVerHistory,
+.topbar .ver-pill,
+.topbar .ver-badge,
+.topbar .ver-pill-btn,
+.topbar .verPill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  background: rgba(200, 162, 62, 0.22) !important;
+  color: #fce8a8 !important;
+  border: 1px solid rgba(200, 162, 62, 0.72) !important;
+  border-radius: 999px !important;
+  padding: 2px 10px !important;
+  min-height: 24px !important;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+header .ver-pill:hover,
+header .ver-badge:hover,
+header .ver-pill-btn:hover,
+header .verPill:hover,
+header #verBtn:hover,
+.topbar .ver-pill:hover,
+.topbar .ver-badge:hover,
+.topbar .ver-pill-btn:hover,
+.topbar .verPill:hover {
+  background: rgba(200, 162, 62, 0.36) !important;
+  border-color: #e6c667 !important;
+  color: #fff3c4 !important;
+}
+/* Uniform crisp glass & brushed-gold action buttons in the header bar */
+header .hdr-actions > button:not(.btn-primary):not(.btn-gold):not(.gold):not(.btn-save):not(.saveBtn):not(.save-top-btn):not([data-fq-save-btn]):not(.btn-boss):not(.regLibBtn):not(.signedBtn):not(.mergeBtn):not(.lockBtn):not(.danger):not(.fq-theme-hdr-btn):not(.fq-qr-hdr-btn),
+header .top-actions > button:not(.btn-primary):not(.btn-gold):not(.gold):not(.btn-save):not(.saveBtn):not(.save-top-btn):not([data-fq-save-btn]):not(.btn-boss):not(.regLibBtn):not(.signedBtn):not(.mergeBtn):not(.lockBtn):not(.danger):not(.fq-theme-hdr-btn):not(.fq-qr-hdr-btn),
+.topbar .top-actions > button:not(.btn-primary):not(.btn-gold):not(.gold):not(.btn-save):not(.saveBtn):not(.save-top-btn):not([data-fq-save-btn]):not(.btn-boss):not(.regLibBtn):not(.signedBtn):not(.mergeBtn):not(.lockBtn):not(.danger):not(.fq-theme-hdr-btn):not(.fq-qr-hdr-btn),
+header #themeBtn:not([data-fq-hidden-theme]),
+header #btnTheme:not([data-fq-hidden-theme]),
+.topbar #themeBtn:not([data-fq-hidden-theme]),
+.topbar #btnTheme:not([data-fq-hidden-theme]) {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 8px !important;
+  padding: 6px 12px !important;
+  min-height: 32px !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap;
+}
+header #themeBtn:not([data-fq-hidden-theme]),
+header #btnTheme:not([data-fq-hidden-theme]),
+.topbar #themeBtn:not([data-fq-hidden-theme]),
+.topbar #btnTheme:not([data-fq-hidden-theme]) {
+  border: 1.5px solid #c8a23e !important;
+  font-weight: 700 !important;
+}
+header #themeBtn:not([data-fq-hidden-theme]):hover,
+header #btnTheme:not([data-fq-hidden-theme]):hover,
+.topbar #themeBtn:not([data-fq-hidden-theme]):hover,
+.topbar #btnTheme:not([data-fq-hidden-theme]):hover {
+  background: rgba(200, 162, 62, 0.28) !important;
+  border-color: #e6c667 !important;
+}
+/* ===== Uniform Green Save Button Standard (Across All Tools — Light & Dark Mode) ===== */
+button.saveBtn:not(.more-item):not([role="menuitem"]),
+button.btn-save:not(.more-item):not([role="menuitem"]),
+button.save-top-btn:not(.more-item):not([role="menuitem"]),
+button.msSave,
+button.ms-save,
+button.ms-btn-save,
+button[data-fq-save-btn="1"]:not(.more-item):not([role="menuitem"]) {
+  background: #15803d !important;
+  color: #ffffff !important;
+  border: 1px solid #166534 !important;
+  font-weight: 700;
+}
+button.saveBtn:not(.more-item):not([role="menuitem"]):hover,
+button.btn-save:not(.more-item):not([role="menuitem"]):hover,
+button.save-top-btn:not(.more-item):not([role="menuitem"]):hover,
+button[data-fq-save-btn="1"]:not(.more-item):not([role="menuitem"]):hover {
+  background: #166534 !important;
+  color: #ffffff !important;
+}
+html.fq-dark button.saveBtn:not(.more-item):not([role="menuitem"]),
+html.fq-dark button.btn-save:not(.more-item):not([role="menuitem"]),
+html.fq-dark button.save-top-btn:not(.more-item):not([role="menuitem"]),
+html.fq-dark button.msSave,
+html.fq-dark button.ms-save,
+html.fq-dark button.ms-btn-save,
+html.fq-dark button[data-fq-save-btn="1"]:not(.more-item):not([role="menuitem"]),
+[data-theme="dark"] button.saveBtn:not(.more-item):not([role="menuitem"]),
+[data-theme="dark"] button.btn-save:not(.more-item):not([role="menuitem"]),
+[data-theme="dark"] button.save-top-btn:not(.more-item):not([role="menuitem"]),
+[data-theme="dark"] button.msSave,
+[data-theme="dark"] button.ms-save,
+[data-theme="dark"] button.ms-btn-save,
+[data-theme="dark"] button[data-fq-save-btn="1"]:not(.more-item):not([role="menuitem"]) {
+  background: #1e6b43 !important;
+  color: #f5efe0 !important;
+  border: 1px solid #2e8a59 !important;
+}
+html.fq-dark button.saveBtn:not(.more-item):not([role="menuitem"]):hover,
+html.fq-dark button.btn-save:not(.more-item):not([role="menuitem"]):hover,
+html.fq-dark button.save-top-btn:not(.more-item):not([role="menuitem"]):hover,
+html.fq-dark button[data-fq-save-btn="1"]:not(.more-item):not([role="menuitem"]):hover,
+[data-theme="dark"] button.saveBtn:not(.more-item):not([role="menuitem"]):hover,
+[data-theme="dark"] button.btn-save:not(.more-item):not([role="menuitem"]):hover,
+[data-theme="dark"] button.save-top-btn:not(.more-item):not([role="menuitem"]):hover,
+[data-theme="dark"] button[data-fq-save-btn="1"]:not(.more-item):not([role="menuitem"]):hover {
+  background: #257d4f !important;
+  color: #ffffff !important;
+  border-color: #3da16c !important;
+}
+
+.fq-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.fq-title-row > h1,
+.fq-title-row > .brand-title {
+  margin: 0 !important;
+}
+.fq-hdr-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.fq-qr-hdr-btn,
+.fq-theme-hdr-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1.5px solid #c8a23e !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.fq-qr-hdr-btn:hover, .fq-qr-hdr-btn:focus-visible,
+.fq-theme-hdr-btn:hover, .fq-theme-hdr-btn:focus-visible {
+  background: rgba(200, 162, 62, 0.28) !important;
+  border-color: #e6c667 !important;
+  color: #ffffff !important;
+  outline: 2px solid #c8a23e;
+  outline-offset: 2px;
+}
+.fq-qr-menu-item {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.fq-qr-menu-item:hover {
+  background: rgba(20, 40, 75, 0.08);
+}
+.fq-qr-menu-hint {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.78;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(20, 40, 75, 0.1);
+}
+@media (max-width: 640px) {
+  .fq-hdr-right {
+    margin-left: 0;
+    gap: 6px;
+  }
+  .fq-qr-hdr-btn,
+  .fq-theme-hdr-btn {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+}
+.fq-qr-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  background: rgba(10, 18, 32, 0.68) !important;
+  backdrop-filter: blur(2px);
+  box-sizing: border-box !important;
+}
+.fq-qr-modal.fq-open {
+  display: flex !important;
+}
+.fq-qr-card {
+  width: min(92vw, 380px) !important;
+  max-height: 92vh !important;
+  overflow-y: auto !important;
+  background: #ffffff !important;
+  color: #172033 !important;
+  border-radius: 16px !important;
+  border: 2px solid #c8a23e !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35) !important;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  text-align: center !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+.fq-qr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: linear-gradient(135deg, #14284b 0%, #1d3a6b 100%);
+  color: #ffffff;
+  border-radius: 13px 13px 0 0;
+}
+.fq-qr-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: left;
+  line-height: 1.25;
+}
+.fq-qr-close {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.fq-qr-body {
+  padding: 16px !important;
+  box-sizing: border-box !important;
+}
+.fq-qr-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+.fq-qr-frame {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: min(260px, 100%) !important;
+  max-width: 100% !important;
+  margin: 6px auto !important;
+  padding: 12px !important;
+  background: #ffffff !important;
+  border: 1px solid #d9e0ec !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 10px rgba(20, 40, 75, 0.08);
+  box-sizing: border-box !important;
+}
+.fq-qr-img {
+  display: block !important;
+  width: 100% !important;
+  max-width: 232px !important;
+  max-height: 44vh !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  border-radius: 4px;
+  object-fit: contain !important;
+}
+/* Uniform centered & unclipped QR sizing for ALL native <dialog> / modal QR viewers */
+dialog#qrDlg, dialog.qr-dlg, dialog.qrDlg {
+  width: min(400px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: 92vh !important;
+  overflow-y: auto !important;
+  margin: auto !important;
+  box-sizing: border-box !important;
+}
+#qrRevealView {
+  text-align: center !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+#qrRevealView .qr-frame, #qrRevealView .qrFrame {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: min(260px, 100%) !important;
+  max-width: 100% !important;
+  margin: 10px auto !important;
+  padding: 12px !important;
+  background: #ffffff !important;
+  box-sizing: border-box !important;
+}
+#qrCodeImg, .qr-frame img, .qrFrame img {
+  display: block !important;
+  width: 100% !important;
+  max-width: 232px !important;
+  max-height: 44vh !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  object-fit: contain !important;
+}
+.fq-qr-sub {
+  margin: 10px 0 14px;
+  font-size: 12.5px;
+  color: #55627a;
+  line-height: 1.4;
+}
+.fq-qr-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.fq-qr-btn {
+  appearance: none;
+  border: 1px solid #14284b;
+  background: #14284b;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 8px 13px;
+  border-radius: 9px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.fq-qr-btn.fq-sec {
+  background: #f4f6fa;
+  color: #14284b;
+  border-color: #c3cde0;
+}
+.fq-qr-lock-note {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: #33415c;
+  line-height: 1.5;
+}
+.fq-qr-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.fq-qr-inp {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1.5px solid #c3cde0;
+  border-radius: 9px;
+  font-size: 14px;
+  color: #172033;
+  background: #ffffff;
+  outline: none;
+}
+.fq-qr-inp:focus {
+  border-color: #1d3a6b;
+  box-shadow: 0 0 0 3px rgba(29, 58, 107, 0.14);
+}
+.fq-qr-err {
+  min-height: 18px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #b42318;
+  text-align: left;
+}
+.fq-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%) translateY(14px);
+  z-index: 9500;
+  max-width: min(92vw, 420px);
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 162, 62, 0.45);
+  background: rgba(18, 24, 34, 0.94);
+  color: #f7f4eb;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.fq-toast.fq-show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ===== Universal Live Memo Preview Highlight (CoC Suite Standard) ===== */
+.memo-paper .mp-blank,
+.memo-paper .fq-mp-blank {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  padding: 0 3px;
+  border-radius: 3px;
+  border-bottom: 1px dashed #d97706;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.memo-paper .mp-blank:hover,
+.memo-paper .fq-mp-blank:hover {
+  background: #fde68a !important;
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.28);
+}
+@keyframes fqLivePulse {
+  0% {
+    background-color: #fde68a;
+    box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.34);
+  }
+  55% {
+    background-color: #fef3c7;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+  }
+  100% {
+    background-color: #fffbeb;
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.14);
+  }
+}
+.memo-paper .fq-live-hit {
+  background-color: #fef3c7 !important;
+  outline: 2px solid #d97706 !important;
+  outline-offset: 2px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+  animation: fqLivePulse 1.6s ease-out;
+  transition: background-color 0.35s ease, outline-color 0.35s ease, box-shadow 0.35s ease;
+}
+.memo-paper .fq-live-focus {
+  background-color: rgba(254, 243, 199, 0.52) !important;
+  outline: 1.5px dashed #d97706 !important;
+  outline-offset: 2px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease, outline-color 0.2s ease;
+}
+.fq-memo-qc {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.fq-memo-qc:hover { filter: brightness(0.96); }
+.fq-memo-qc.fq-qc-ok {
+  background: #eaf7ef;
+  color: #166534;
+  border-color: #86efac;
+}
+.fq-memo-qc.fq-qc-warn {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+[data-theme="dark"] .fq-memo-qc.fq-qc-ok,
+html.fq-dark .fq-memo-qc.fq-qc-ok {
+  background: #122d22;
+  color: #86efac;
+  border-color: #2f6b4e;
+}
+[data-theme="dark"] .fq-memo-qc.fq-qc-warn,
+html.fq-dark .fq-memo-qc.fq-qc-warn {
+  background: #332510;
+  color: #fde68a;
+  border-color: #b45309;
+}
+.fq-memo-qc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* ===== Universal Soft Warm Inviting Dark Mode Typography & Zero-Glare Surfaces (v2.0.0) ===== */
+:root[data-theme="dark"],
+html[data-theme="dark"],
+body[data-theme="dark"],
+html.fq-dark {
+  color-scheme: dark;
+  --fq-dm-ink: #e8e2d5;
+  --fq-dm-head: #f3ede0;
+  --fq-dm-muted: #bfb8aa;
+  --fq-dm-link: #a3c6ea;
+  --fq-dm-gold: #dfc075;
+  --bg: #121926;
+  --card: #182131;
+  --panel: #182131;
+  --surface: #182131;
+  --surface-alt: #1e293c;
+  --surface-2: #1e293c;
+  --subtle: #1e293c;
+  --ink: #e8e2d5;
+  --text: #e8e2d5;
+  --muted: #bfb8aa;
+  --text-muted: #bfb8aa;
+  --ink-muted: #bfb8aa;
+  --ink-soft: #b2ab9d;
+  --ink-subtle: #b2ab9d;
+  --border: #2a374e;
+  --line: #2a374e;
+  --gold: #c9a64b;
+  --gold-soft: #2b2314;
+  --gold-ink: #edd28a;
+  --slate-bg: #1c273a;
+  --na: #475871;
+  --na-bg: #1c2638;
+  --na-ink: #c8c2b5;
+  --accent: #a3c6ea;
+  --ok: #267850;
+  --ok-bg: #152922;
+  --green: #69c793;
+  --green-dark: #9bdcb4;
+  --green-bg: #152922;
+  --green-ink: #9bdcb4;
+  --public-bg: #152922;
+  --public-ink: #9bdcb4;
+  --nipr-bg: #1b2a40;
+  --nipr-ink: #c2d4e8;
+  --warn: #b5822a;
+  --warn-bg: #2b2214;
+  --amber: #e2ba64;
+  --amber-dark: #eed18c;
+  --amber-bg: #2b2214;
+  --amber-bd: #8a6420;
+  --amber-ink: #eed18c;
+  --bad: #96333d;
+  --bad-bg: #2e191f;
+  --red: #e59090;
+  --red-dark: #f2b0b0;
+  --red-bg: #2e191f;
+  --red-ink: #f2b0b0;
+  --blue: #a3c6ea;
+  --blue-bg: #192b44;
+  --purple-bg: #251f38;
+  --shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+html.fq-dark body,
+[data-theme="dark"] body {
+  background: #121926 !important;
+  color: #e8e2d5 !important;
+}
+html.fq-dark .panel,
+html.fq-dark .card,
+html.fq-dark .controls-card,
+html.fq-dark .qa-card,
+html.fq-dark .q-card,
+html.fq-dark .pol-card,
+html.fq-dark .study-card,
+html.fq-dark .flash-card,
+html.fq-dark .mc-card,
+html.fq-dark .stat-card,
+html.fq-dark .stat,
+html.fq-dark .kpi,
+html.fq-dark .box,
+html.fq-dark .section-card,
+html.fq-dark .trap-card,
+html.fq-dark .rule-card,
+html.fq-dark .step-card,
+html.fq-dark .template-box,
+html.fq-dark .tpl-box,
+html.fq-dark .item,
+html.fq-dark .qCard,
+html.fq-dark .secBox,
+html.fq-dark .progCard,
+html.fq-dark .faqCard,
+html.fq-dark .memoHubCard,
+html.fq-dark .modalBox,
+html.fq-dark .mcard,
+html.fq-dark .docCard,
+html.fq-dark .clEntry,
+html.fq-dark .briefScoreCard,
+html.fq-dark .outbriefBox,
+html.fq-dark .mergeSummary,
+html.fq-dark .mergeOpt,
+html.fq-dark .regCurrCard,
+html.fq-dark .regFoot,
+html.fq-dark .regNav,
+html.fq-dark .summaryBar,
+html.fq-dark .scoreCard,
+html.fq-dark .modal-card,
+html.fq-dark .modalCard,
+html.fq-dark .moreMenu,
+html.fq-dark .more-menu,
+html.fq-dark dialog,
+html.fq-dark .blk,
+html.fq-dark .briefAutoBox,
+html.fq-dark .pdfModeBtn,
+html.fq-dark .scriptBox,
+[data-theme="dark"] .unit-bar,
+[data-theme="dark"] .pf-card,
+[data-theme="dark"] .flow-card,
+[data-theme="dark"] .gloss-card,
+[data-theme="dark"] .deck-btn,
+[data-theme="dark"] .deck-btn-exec,
+[data-theme="dark"] .deck-btn-comp,
+[data-theme="dark"] .toggle-item,
+[data-theme="dark"] .ev-pdf-item,
+[data-theme="dark"] .memo-wf-step,
+[data-theme="dark"] .apo-core-item,
+[data-theme="dark"] .boss-sec,
+[data-theme="dark"] .merge-stat,
+[data-theme="dark"] .modal-box,
+[data-theme="dark"] .reg-sheet,
+[data-theme="dark"] .more-menu {
+  background-color: #182131 !important;
+  color: #e8e2d5 !important;
+  border-color: #2a374e !important;
+}
+html.fq-dark .secHead,
+html.fq-dark .mdet,
+html.fq-dark .stepBox,
+html.fq-dark .pocBox,
+html.fq-dark .qRefMetaBody,
+html.fq-dark .qRefBody,
+html.fq-dark .evMeter,
+html.fq-dark .snapOptCard,
+html.fq-dark .memoNaDivider,
+html.fq-dark .memoNaBadge,
+[data-theme="dark"] .tabs,
+[data-theme="dark"] .slide-nav-top,
+[data-theme="dark"] .slide-nav-top.deck-exec,
+[data-theme="dark"] .slide-nav-top.deck-comp,
+[data-theme="dark"] .chk-mobile-filters,
+[data-theme="dark"] .modal-scroll,
+[data-theme="dark"] .memo-workflow-bar,
+[data-theme="dark"] .memo-cac-toggle,
+[data-theme="dark"] .preset-bar,
+[data-theme="dark"] .origin-banner {
+  background: #1d2739 !important;
+  color: #e8e2d5 !important;
+  border-color: #2c3b54 !important;
+}
+html.fq-dark .progBar,
+[data-theme="dark"] .prog-bar,
+[data-theme="dark"] .boss-bar-track {
+  background-color: #243147 !important;
+}
+/* Soft, restful status-tinted rows & cards (NEVER blinding white in Dark Mode!) */
+html.fq-dark .qCard.st-Go,
+html.fq-dark tbody tr.row-c,
+html.fq-dark tbody tr.row-c td,
+html.fq-dark tbody tr.row-go,
+html.fq-dark tbody tr.row-go td,
+html.fq-dark .docCard.attached,
+html.fq-dark .gateItem.ok,
+html.fq-dark .snapOptCard.rec,
+[data-theme="dark"] .task-card.st-done,
+[data-theme="dark"] .flow-card.done {
+  background-color: #152821 !important;
+  color: #e8e2d5 !important;
+  border-color: #264d3d !important;
+}
+html.fq-dark .qCard.st-NoGo,
+html.fq-dark tbody tr.row-nc,
+html.fq-dark tbody tr.row-nc td,
+html.fq-dark tbody tr.row-nogo,
+html.fq-dark tbody tr.row-nogo td,
+html.fq-dark .gateItem,
+html.fq-dark .camAlert,
+html.fq-dark .mergeWarn,
+[data-theme="dark"] .task-card.st-block {
+  background-color: #2b1a20 !important;
+  color: #f0d7d7 !important;
+  border-color: #5c2a33 !important;
+}
+html.fq-dark .qCard.st-NA,
+html.fq-dark tbody tr.row-na,
+html.fq-dark tbody tr.row-na td,
+[data-theme="dark"] .task-card.st-na {
+  background-color: #1a2333 !important;
+  color: #c8c2b5 !important;
+  border-color: #2b384e !important;
+}
+html.fq-dark tbody tr.custom,
+html.fq-dark tbody tr.custom td,
+html.fq-dark .mcard.custom,
+html.fq-dark .docCard.sigWarn,
+html.fq-dark .guardWarnBox,
+html.fq-dark .memoTrap,
+html.fq-dark .sigWarnNote,
+html.fq-dark .regMissBox,
+html.fq-dark .regBlock.isHit,
+html.fq-dark .snapOptCard.warn,
+html.fq-dark .evMeter.warn,
+[data-theme="dark"] .task-card.st-prog,
+[data-theme="dark"] .pf-card.pf-active,
+[data-theme="dark"] .flow-card.active,
+[data-theme="dark"] .slide-stage.deck-comp,
+[data-theme="dark"] .reg-callout,
+[data-theme="dark"] .reg-focus {
+  background-color: #282115 !important;
+  color: #eed69c !important;
+  border-color: #6b5222 !important;
+}
+html.fq-dark .docCard.combined,
+html.fq-dark .clEntry.latest,
+html.fq-dark .lockSaveNote,
+html.fq-dark .pdfModeBtn.active {
+  background-color: #182940 !important;
+  color: #e8e2d5 !important;
+  border-color: #325178 !important;
+}
+/* ARMS / Checklist GO, NO-GO, N/A Status Buttons — soft rich fills, crisp readable words, NEVER blank! */
+html.fq-dark .stBtn {
+  background-color: #1e2a3d !important;
+  color: #dbd5c8 !important;
+  border-color: #31435e !important;
+}
+html.fq-dark .stBtn:hover {
+  background-color: #26354d !important;
+  color: #f3ede0 !important;
+}
+html.fq-dark .stBtn.act-Go {
+  background-color: #1e6240 !important;
+  color: #f3ede0 !important;
+  border-color: #2f855a !important;
+}
+html.fq-dark .stBtn.act-NoGo {
+  background-color: #852c35 !important;
+  color: #f3ede0 !important;
+  border-color: #a83c47 !important;
+}
+html.fq-dark .stBtn.act-NA {
+  background-color: #3e4f68 !important;
+  color: #f3ede0 !important;
+  border-color: #546987 !important;
+}
+html.fq-dark .tabs-wrap,
+html.fq-dark nav.tabs {
+  background-color: #141c2b !important;
+  border-color: #2a374e !important;
+}
+html.fq-dark .tab-btn,
+html.fq-dark .navTab,
+html.fq-dark .ppBtn,
+html.fq-dark .sub-btn,
+html.fq-dark .mode-btn,
+html.fq-dark .filter-btn,
+html.fq-dark .pill-btn:not(.gold),
+html.fq-dark .chip:not(.gold),
+html.fq-dark .briefTab,
+html.fq-dark .segBtn,
+html.fq-dark .regTocBtn,
+html.fq-dark .stepCtrl button,
+html.fq-dark .btnLink,
+html.fq-dark .evBtn,
+html.fq-dark .btn:not(.btn-primary):not(.btn-gold):not(.primary):not(.danger):not(.gold),
+[data-theme="dark"] .tab-btn,
+[data-theme="dark"] .phase-pill,
+[data-theme="dark"] .mob-phase-btn,
+[data-theme="dark"] .more-mob-close {
+  background-color: #1d293c !important;
+  color: #e8e2d5 !important;
+  border-color: #324461 !important;
+}
+html.fq-dark .tab-btn:hover,
+html.fq-dark .navTab:hover,
+html.fq-dark .sub-btn:hover,
+html.fq-dark .pill-btn:not(.gold):hover,
+html.fq-dark .moreMenu button:hover,
+html.fq-dark .regTocBtn:hover,
+html.fq-dark .btnLink:hover,
+html.fq-dark .btn-clear,
+[data-theme="dark"] .tab-btn:hover,
+[data-theme="dark"] .phase-pill:hover,
+[data-theme="dark"] .more-item:hover {
+  background-color: #25344c !important;
+  color: #f3ede0 !important;
+  border-color: #41577a !important;
+}
+html.fq-dark .tab-btn.active,
+html.fq-dark .navTab.active,
+html.fq-dark .sub-btn.active,
+html.fq-dark .mode-btn.active,
+html.fq-dark .filter-btn.active,
+html.fq-dark .briefTab.active,
+[data-theme="dark"] .tab-btn.active,
+[data-theme="dark"] .phase-pill.active,
+[data-theme="dark"] .mob-phase-btn.active {
+  background-color: #243858 !important;
+  color: #f3ede0 !important;
+  border-color: #c9a64b !important;
+}
+html.fq-dark input:not([type="checkbox"]):not([type="radio"]):not(.fq-qr-inp),
+html.fq-dark select,
+html.fq-dark textarea,
+html.fq-dark body.isLocked input:disabled,
+html.fq-dark body.isLocked select:disabled,
+html.fq-dark body.isLocked textarea:disabled,
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not(.fq-qr-inp),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea,
+[data-theme="dark"] .preset-sel,
+[data-theme="dark"] .preset-sel-mini,
+[data-theme="dark"] body.packet-locked input:disabled,
+[data-theme="dark"] body.packet-locked select:disabled,
+[data-theme="dark"] body.packet-locked textarea:disabled {
+  background-color: #141d2c !important;
+  color: #e8e2d5 !important;
+  border-color: #324461 !important;
+}
+html.fq-dark input::placeholder,
+html.fq-dark textarea::placeholder,
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: #9e978a !important;
+}
+html.fq-dark select.resSel.st-c,
+html.fq-dark select.resSel.st-go {
+  background-color: #152e24 !important;
+  color: #9ee3b8 !important;
+  border-color: #2e664b !important;
+}
+html.fq-dark select.resSel.st-nc,
+html.fq-dark select.resSel.st-nogo {
+  background-color: #361b22 !important;
+  color: #f5b2b2 !important;
+  border-color: #7c303a !important;
+}
+html.fq-dark select.resSel.st-na {
+  background-color: #1e2b40 !important;
+  color: #cfc9bc !important;
+  border-color: #3c5070 !important;
+}
+html.fq-dark select.resSel.st-blank {
+  background-color: #252016 !important;
+  color: #ecd394 !important;
+  border-color: #634f24 !important;
+}
+html.fq-dark table,
+html.fq-dark th,
+html.fq-dark td {
+  border-color: #2a374e !important;
+}
+html.fq-dark th,
+html.fq-dark thead th,
+html.fq-dark tr.totals td,
+[data-theme="dark"] th,
+[data-theme="dark"] thead th,
+[data-theme="dark"] .reg-tbl th {
+  background-color: #1e2a3e !important;
+  color: #f3ede0 !important;
+}
+html.fq-dark td {
+  background-color: #182131;
+  color: #e8e2d5;
+}
+/* Gentle, restful alternating row tint — minimal eye jump between lines, zero white flash on hover/even */
+html.fq-dark tbody tr:not(.row-c):not(.row-nc):not(.row-na):not(.row-go):not(.row-nogo):not(.custom),
+html.fq-dark table.stack tr {
+  background-color: #182131 !important;
+  color: #e8e2d5;
+}
+html.fq-dark tbody tr:nth-child(even):not(.row-c):not(.row-nc):not(.row-na):not(.row-go):not(.row-nogo):not(.custom),
+html.fq-dark tbody tr:nth-child(even):not(.row-c):not(.row-nc):not(.row-na):not(.row-go):not(.row-nogo):not(.custom) td,
+html.fq-dark .regTbl tr:nth-child(even) td,
+html.fq-dark .regTbl tr.noteRow td {
+  background-color: #1c2638 !important;
+}
+html.fq-dark tbody tr:not(.row-c):not(.row-nc):not(.row-na):not(.row-go):not(.row-nogo):not(.custom):hover,
+html.fq-dark tbody tr:not(.row-c):not(.row-nc):not(.row-na):not(.row-go):not(.row-nogo):not(.custom):hover td {
+  background-color: #212e44 !important;
+}
+html.fq-dark .callout,
+html.fq-dark .chk-item,
+html.fq-dark .copy-box {
+  background-color: #1b2639 !important;
+  color: #e8e2d5 !important;
+  border-color: #2e3f5b !important;
+}
+html.fq-dark .chk-item:hover {
+  background-color: #223047 !important;
+}
+html.fq-dark .callout.green,
+html.fq-dark .branch-card.pass,
+html.fq-dark .s29-box.g {
+  background-color: #152922 !important;
+  color: #e8e2d5 !important;
+  border-color: #2b5c46 !important;
+}
+html.fq-dark .callout.amber,
+html.fq-dark .flow-node-gate,
+html.fq-dark .s29-box.y {
+  background-color: #2b2214 !important;
+  color: #eed69c !important;
+  border-color: #705320 !important;
+}
+html.fq-dark .callout.red,
+html.fq-dark .branch-card.fail,
+html.fq-dark .s29-box.r {
+  background-color: #2e191f !important;
+  color: #f2c4c4 !important;
+  border-color: #6b2b34 !important;
+}
+html.fq-dark .callout.blue {
+  background-color: #192b44 !important;
+  color: #e8e2d5 !important;
+  border-color: #324e73 !important;
+}
+html.fq-dark table.stack td::before,
+[data-theme="dark"] table.stack td::before {
+  color: #dfc075 !important;
+}
+/* Warm Soft Headings, Titles & Emphasized Words (never dark navy on dark cards!) */
+html.fq-dark h2,
+html.fq-dark h3,
+html.fq-dark h4,
+html.fq-dark .sec-title,
+html.fq-dark .card-title,
+html.fq-dark .qa-q,
+html.fq-dark .qTitle,
+html.fq-dark .q-head,
+html.fq-dark .secHead,
+html.fq-dark .secHead h2,
+html.fq-dark .secHead h3,
+html.fq-dark .pcTitle,
+html.fq-dark .pol-title,
+html.fq-dark .pol-quote summary,
+html.fq-dark .qa-a-label,
+html.fq-dark .vh-ver,
+html.fq-dark .meta-bar strong,
+html.fq-dark .regParaTitle,
+html.fq-dark .regBlock.isHead,
+html.fq-dark .regCurrCard h3,
+html.fq-dark .briefSecTitle,
+html.fq-dark .briefAutoBox b,
+html.fq-dark .pdfModeBtn b,
+html.fq-dark .mergeOptTitle,
+html.fq-dark .qEval b,
+html.fq-dark .faqCard h4,
+html.fq-dark .pocBox .pocLbl,
+html.fq-dark .flow-step h4,
+html.fq-dark .flow-node-slate .fn-title,
+html.fq-dark .fn-pill strong,
+html.fq-dark .gate-item strong,
+html.fq-dark .callout strong.c-title,
+html.fq-dark .anat-code,
+html.fq-dark details summary,
+html.fq-dark dialog h2,
+html.fq-dark label,
+[data-theme="dark"] .card-title,
+[data-theme="dark"] .kpi-val,
+[data-theme="dark"] .pf-title,
+[data-theme="dark"] .unit-bar-lbl,
+[data-theme="dark"] .tabs-hint,
+[data-theme="dark"] .flow-name,
+[data-theme="dark"] .gloss-term,
+[data-theme="dark"] .stage-action-label,
+[data-theme="dark"] .memo-subhead,
+[data-theme="dark"] .role-card h4,
+[data-theme="dark"] .scenario-card h4,
+[data-theme="dark"] .matrix-item h4,
+[data-theme="dark"] .triage-step label,
+[data-theme="dark"] .calc-field label,
+[data-theme="dark"] details summary {
+  color: #f3ede0 !important;
+}
+html.fq-dark a,
+[data-theme="dark"] a:not(.btn):not(.btn-gold):not(.btn-primary):not(.pill-btn):not(.ver-badge),
+[data-theme="dark"] .flow-role-link {
+  color: #a3c6ea;
+}
+html.fq-dark a:hover,
+[data-theme="dark"] a:not(.btn):not(.btn-gold):not(.btn-primary):not(.pill-btn):not(.ver-badge):hover {
+  color: #c6dff7;
+}
+html.fq-dark code,
+html.fq-dark pre,
+[data-theme="dark"] code,
+[data-theme="dark"] pre {
+  background-color: #131c2b !important;
+  color: #ebd08a !important;
+  border-color: #2a374e !important;
+}
+html.fq-dark mark,
+[data-theme="dark"] mark {
+  background: #735014 !important;
+  color: #fcf3d4 !important;
+}
+html.fq-dark .envWarn,
+html.fq-dark .callout-warn,
+html.fq-dark .warn-box,
+html.fq-dark .trap-banner,
+html.fq-dark .fileStatus.dirty {
+  background-color: #2b2214 !important;
+  color: #eed18c !important;
+  border-color: #7d5b20 !important;
+}
+html.fq-dark .callout-ok,
+html.fq-dark .ok-box,
+html.fq-dark .camAlert.ok,
+html.fq-dark .chk-item.done,
+html.fq-dark .fileStatus.saved,
+html.fq-dark .badge.good,
+html.fq-dark .docCard.attached .docBadge,
+html.fq-dark .clEntry.latest .clDate,
+html.fq-dark button.signedBtn.complete {
+  background-color: #152b22 !important;
+  color: #9ee3b8 !important;
+  border-color: #2c6148 !important;
+}
+html.fq-dark .callout-bad,
+html.fq-dark .err-box,
+html.fq-dark .badge.bad {
+  background-color: #30191f !important;
+  color: #f2b0b0 !important;
+  border-color: #752b33 !important;
+}
+html.fq-dark .callout-info,
+html.fq-dark .info-box,
+html.fq-dark .ref-box,
+html.fq-dark .answer-box,
+html.fq-dark .qa-a,
+html.fq-dark .qa-a-box,
+html.fq-dark .note-box,
+html.fq-dark .check-item,
+html.fq-dark .chk-row,
+html.fq-dark .flow-node,
+html.fq-dark .flow-node-slate,
+html.fq-dark .mc-opt,
+html.fq-dark .mcq-opt,
+html.fq-dark .pol-col-base,
+html.fq-dark .vh-card,
+html.fq-dark .vh-body,
+html.fq-dark .gate-item,
+html.fq-dark .step-row,
+html.fq-dark .fn-pill,
+html.fq-dark .fileStatus,
+html.fq-dark .qEval,
+html.fq-dark .appTag,
+html.fq-dark .mQid,
+html.fq-dark .eqPct,
+html.fq-dark .moreHint,
+html.fq-dark .clDate,
+html.fq-dark .uic-chip,
+html.fq-dark footer,
+html.fq-dark .site-footer {
+  background-color: #1b2639 !important;
+  color: #e8e2d5 !important;
+  border-color: #2e3f5b !important;
+}
+html.fq-dark .mcq-opt:hover:not(:disabled) {
+  background-color: #23334d !important;
+  border-color: #a3c6ea !important;
+}
+html.fq-dark .mcq-key,
+html.fq-dark .score-pill,
+html.fq-dark .ch-tag,
+html.fq-dark .q-num {
+  background-color: #20314c !important;
+  color: #f3ede0 !important;
+  border-color: #385075 !important;
+}
+html.fq-dark .mcq-opt.is-correct,
+html.fq-dark .score-pill.good {
+  background-color: #152b22 !important;
+  color: #9ee3b8 !important;
+  border-color: #2c6148 !important;
+}
+html.fq-dark .mcq-opt.is-wrong {
+  background-color: #30191f !important;
+  color: #f2b0b0 !important;
+  border-color: #752b33 !important;
+}
+html.fq-dark .policy-callout,
+html.fq-dark .pol-col-now,
+html.fq-dark .score-pill.warn,
+html.fq-dark .act-btn.saved,
+html.fq-dark .wtBadge,
+html.fq-dark .evNiprTag,
+html.fq-dark .docBadge,
+html.fq-dark .tag,
+[data-theme="dark"] .b-owner-out,
+[data-theme="dark"] .b-owner-pbo,
+[data-theme="dark"] .b-cond,
+[data-theme="dark"] .deck-btn-comp .deck-btn-tag {
+  background-color: #2d2314 !important;
+  color: #eed18c !important;
+  border-color: #7a5a20 !important;
+}
+html.fq-dark .doctrine-pill,
+html.fq-dark .cit-pill,
+html.fq-dark .qCode,
+html.fq-dark .badge,
+html.fq-dark .pocTag,
+html.fq-dark .refLink,
+html.fq-dark .evBtn.evBtn-req,
+html.fq-dark .evChip-link,
+[data-theme="dark"] .badge-navy,
+[data-theme="dark"] .badge-ref,
+[data-theme="dark"] .callout-base,
+[data-theme="dark"] .reg-chip,
+[data-theme="dark"] .role-stage-tag,
+[data-theme="dark"] .ev-chip,
+[data-theme="dark"] .b-owner-in,
+[data-theme="dark"] .b-par,
+[data-theme="dark"] .ref-link,
+[data-theme="dark"] .deck-btn-exec .deck-btn-tag {
+  background-color: #1c2f4a !important;
+  color: #c2daf5 !important;
+  border-color: #355075 !important;
+}
+[data-theme="dark"] .b-owner,
+[data-theme="dark"] .b-rec,
+[data-theme="dark"] .flow-win,
+html.fq-dark .docCard.optional .docBadge {
+  background-color: #212e43 !important;
+  color: #dcd6c9 !important;
+  border-color: #354764 !important;
+}
+[data-theme="dark"] .b-owner-sup,
+[data-theme="dark"] .b-owner-cus {
+  background-color: #25203d !important;
+  color: #cec3f2 !important;
+  border-color: #463d73 !important;
+}
+[data-theme="dark"] .b-req {
+  background-color: #152b22 !important;
+  color: #9ee3b8 !important;
+  border-color: #2c6148 !important;
+}
+[data-theme="dark"] .b-gate {
+  background-color: #30191f !important;
+  color: #f2b0b0 !important;
+  border-color: #752b33 !important;
+}
+html.fq-dark .refLink.refMiss,
+html.fq-dark .signedBtn,
+html.fq-dark .docCard.sigWarn .docBadge,
+[data-theme="dark"] .badge-gold,
+[data-theme="dark"] .fig-chip {
+  background-color: #2d2314 !important;
+  color: #eed18c !important;
+  border-color: #7a5a20 !important;
+}
+html.fq-dark .regLibBtn {
+  background-color: #152b22 !important;
+  color: #9ee3b8 !important;
+  border-color: #2c6148 !important;
+}
+html.fq-dark .mergeBtn {
+  background-color: #192e4a !important;
+  color: #b7d4f4 !important;
+  border-color: #365780 !important;
+}
+html.fq-dark .subtle,
+html.fq-dark .lockBtn,
+html.fq-dark .act-btn,
+html.fq-dark .btn-secondary,
+html.fq-dark tr.section button,
+html.fq-dark .mSecBanner button,
+html.fq-dark section button:not(.primary):not(.btn-primary):not(.btn-gold):not(.copy-btn):not(.saveBtn):not(.btn-save):not(.save-top-btn):not([data-fq-save-btn]):not(.fq-btt):not(.fq-qr-btn):not(.fq-memo-qc):not(.on):not(.active):not(.yes):not(.no):not(.na):not(.pass):not(.fail):not(.act-Go):not(.act-NoGo):not(.act-NA) {
+  background-color: #1d293c !important;
+  color: #e8e2d5 !important;
+  border-color: #324461 !important;
+}
+html.fq-dark .danger,
+html.fq-dark .toolbarReset,
+[data-theme="dark"] .btn-danger,
+[data-theme="dark"] .more-item.danger:hover {
+  background-color: #30191f !important;
+  color: #f2b0b0 !important;
+  border-color: #752b33 !important;
+}
+html.fq-dark .fq-qr-menu-item:hover {
+  background: rgba(163, 198, 234, 0.14);
+}
+html.fq-dark .fq-qr-menu-hint {
+  background: rgba(163, 198, 234, 0.16);
+  color: #e8e2d5;
+}
+/* Protect warm brushed-gold interactive pills & printed paper surfaces (never override translucent header version pill!) */
+html.fq-dark .btn-gold,
+html.fq-dark .btn-primary,
+html.fq-dark .copy-btn,
+html.fq-dark .b-amber,
+html.fq-dark .b-warn,
+html.fq-dark .pill-btn.gold,
+html.fq-dark .toc-badge,
+[data-theme="dark"] .btn-gold,
+[data-theme="dark"] .btn.gold,
+[data-theme="dark"] .brand-badge,
+[data-theme="dark"] .icon-btn.gold,
+[data-theme="dark"] .pill-btn.gold,
+[data-theme="dark"] .toc-badge,
+[data-theme="dark"] .b-y26,
+[data-theme="dark"] .comp-btn.active,
+[data-theme="dark"] .chip.gold.active {
+  color: #141c28 !important;
+}
+html.fq-dark .memo-paper,
+[data-theme="dark"] .memo-paper,
+html.fq-dark .printpage,
+[data-theme="dark"] .printpage,
+html.fq-dark .cert-box,
+[data-theme="dark"] .cert-box {
+  background: #ffffff !important;
+  color: #141c28 !important;
+}
+/* Layer 2: Automatic Zero-White-Surface + Zero-Blend Dark Mode Guard hooks */
+html.fq-dark [data-fq-bg="surface"],
+[data-theme="dark"] [data-fq-bg="surface"] {
+  background-color: #1a2436 !important;
+  border-color: #2d3c54 !important;
+}
+html.fq-dark [data-fq-bg="ok"],
+[data-theme="dark"] [data-fq-bg="ok"] {
+  background-color: #152922 !important;
+  border-color: #295240 !important;
+}
+html.fq-dark [data-fq-bg="bad"],
+[data-theme="dark"] [data-fq-bg="bad"] {
+  background-color: #2d1a20 !important;
+  border-color: #632c35 !important;
+}
+html.fq-dark [data-fq-bg="warn"],
+[data-theme="dark"] [data-fq-bg="warn"] {
+  background-color: #2b2214 !important;
+  border-color: #705320 !important;
+}
+html.fq-dark [data-fq-bg="info"],
+[data-theme="dark"] [data-fq-bg="info"] {
+  background-color: #192b44 !important;
+  border-color: #324e73 !important;
+}
+html.fq-dark [data-fq-fix="dark-ink"],
+[data-theme="dark"] [data-fq-fix="dark-ink"] {
+  color: #e8e2d5 !important;
+}
+html.fq-dark [data-fq-fix="dark-head"],
+[data-theme="dark"] [data-fq-fix="dark-head"] {
+  color: #f3ede0 !important;
+}
+html.fq-dark [data-fq-fix="dark-muted"],
+[data-theme="dark"] [data-fq-fix="dark-muted"] {
+  color: #bfb8aa !important;
+}
+html.fq-dark [data-fq-fix="light-ink"],
+[data-theme="dark"] [data-fq-fix="light-ink"] {
+  color: #141c28 !important;
+}
+
+@media print {
+  .fq-btt, .fq-qr-fab, .fq-qr-modal, .fq-toast, .fq-noprint,
+  .fq-memo-qc, .fq-memo-qc-bar, .fq-theme-hdr-btn {
+    display: none !important;
+  }
+  .memo-paper .mp-blank,
+  .memo-paper .fq-mp-blank,
+  .memo-paper .fq-live-hit,
+  .memo-paper .fq-live-focus {
+    background: transparent !important;
+    color: #000000 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+    font-weight: inherit !important;
+    animation: none !important;
+  }
+  html.fq-dark,
+  html.fq-dark body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
+    /* FLEET-QOL-CSS:END */
+  </style>
+</head>
+<body>
+  <header class="topbar noprint">
+    <div class="topbar-inner">
+      <div class="brand-col">
+        <div class="fq-title-row">
+          <h1>Floor-to-Book Field Collector</h1>
+          <button type="button" id="verPillBtn" class="ver-pill" title="View Version History">V2 ▾</button>
+        </div>
+        <p class="sub">AR 710-4 para 16-20 · Offline Phone-First Sample Collector · Zero Pre-Loaded Unit Data</p>
+      </div>
+      <div class="hdr-actions">
+        <button type="button" id="btnTheme" class="hdr-btn hdr-btn-theme">☾ Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap wrap-narrow screen-only">
+    <div class="banner">
+      <strong>OPSEC &amp; Photo Clarity Standard:</strong>
+      100% blank tool — zero Army data embedded. Select items <strong>physically from the floor</strong> (never from a property book list). Ensure data plate text &amp; 2D IUID close-up are <strong>clean, well-lit, and sharp</strong> (no glare/blur). <strong>Do NOT</strong> photograph COMSEC/CCI, classified markings, or arms room vault interiors on personal devices.
+    </div>
+
+    <section class="card">
+      <div class="card-title">
+        <span>1. Sampling Batch Info</span>
+        <span class="badge b-info">Auto-Saved Offline</span>
+      </div>
+      <div class="grid-4">
+        <div class="field">
+          <label for="metaQuarterCode">Quarter</label>
+          <select id="metaQuarterCode">
+            <option value="Q1">Q1 (Oct–Dec)</option>
+            <option value="Q2">Q2 (Jan–Mar)</option>
+            <option value="Q3">Q3 (Apr–Jun)</option>
+            <option value="Q4">Q4 (Jul–Sep)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="metaFy">Fiscal Year (FY)</label>
+          <select id="metaFy">
+            <option value="FY27">FY27</option>
+            <option value="FY28">FY28</option>
+            <option value="FY29">FY29</option>
+            <option value="FY30">FY30</option>
+            <option value="FY31">FY31</option>
+            <option value="FY32">FY32</option>
+            <option value="FY33">FY33</option>
+            <option value="FY34">FY34</option>
+            <option value="FY35">FY35</option>
+            <option value="FY36">FY36</option>
+            <option value="FY37">FY37</option>
+            <option value="CUSTOM">Custom FY...</option>
+          </select>
+          <input type="text" id="metaFyCustom" placeholder="Type FY (e.g., FY38)" style="display:none;margin-top:6px;" maxlength="10" />
+        </div>
+        <div class="field">
+          <label for="metaDate">Sampling Date</label>
+          <input type="date" id="metaDate" />
+        </div>
+        <div class="field">
+          <label for="metaTarget">Sample Size (Max 25)</label>
+          <input type="number" id="metaTarget" min="1" max="25" value="25" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="field">
+          <label for="metaOrg">Organization / Batch Hint (Optional)</label>
+          <input type="text" id="metaOrg" placeholder="e.g., BN Motor Pool — Batch 1" />
+        </div>
+        <div class="field">
+          <label for="metaUic">Unit UIC Hint (Optional)</label>
+          <input type="text" id="metaUic" maxlength="10" placeholder="6-char UIC if known" />
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="field">
+          <label for="metaEval">Evaluator Name (AR 710-4 Dual-Sign)</label>
+          <input type="text" id="metaEval" placeholder="e.g., SFC Smith, John" />
+        </div>
+        <div class="field">
+          <label for="metaEvalTitle">Evaluator Rank / Role</label>
+          <input type="text" id="metaEvalTitle" placeholder="e.g., BDE S4 Evaluator" />
+        </div>
+      </div>
+    </section>
+
+    <div class="kpi-strip">
+      <div class="kpi"><div class="kpi-num" id="kpiDone">0/25</div><div class="kpi-lbl">Completed</div></div>
+      <div class="kpi"><div class="kpi-num" id="kpiDecoded">0</div><div class="kpi-lbl">Auto-Decoded</div></div>
+      <div class="kpi"><div class="kpi-num" id="kpiWarns">0</div><div class="kpi-lbl">Quality Alerts</div></div>
+      <div class="kpi"><div class="kpi-num" id="kpiSize">0.0 MB</div><div class="kpi-lbl">Est. Packet</div></div>
+    </div>
+
+    <div id="sizeWarn" class="banner" style="display:none;">
+      <strong>Email Size Heads-Up:</strong> Packet is over 8.5 MB. Tap <strong>Compress for Email</strong> below before exporting so it sails smoothly through Army email.
+    </div>
+
+    <section class="card">
+      <div class="card-title">
+        <span>2. Jump to Item</span>
+        <span style="font-size:0.78rem;color:var(--muted);">Green = Complete · Amber = 1 Photo Left</span>
+      </div>
+      <div id="pillGrid" class="pill-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span id="itemHeading">Item #1 of 25</span>
+        <span id="itemStatusBadge" class="badge b-muted">Not Captured</span>
+      </div>
+
+      <div class="photo-box">
+        <h3>
+          <span>Photo 1 · Data Plate (Required)</span>
+          <button type="button" id="btnClearPlate" class="btn btn-sm" style="display:none;">✕ Retake</button>
+        </h3>
+        <div id="platePreview"></div>
+        <div id="plateQuality" style="margin-bottom:8px;"></div>
+        <div class="grid-2">
+          <label class="btn btn-primary btn-lg cam-label">
+            📷 Take Data Plate Photo
+            <input type="file" id="inpPlateCam" accept="image/*" capture="environment" />
+          </label>
+          <label class="btn btn-lg cam-label">
+            🖼 Choose from Gallery
+            <input type="file" id="inpPlateGal" accept="image/*" />
+          </label>
+        </div>
+      </div>
+
+      <div class="photo-box">
+        <h3>
+          <span>Photo 2 · IUID 2D Matrix / QR Close-Up</span>
+          <button type="button" id="btnClearIuid" class="btn btn-sm" style="display:none;">✕ Retake</button>
+        </h3>
+        <label class="toggle-row">
+          <input type="checkbox" id="chkNoUii" />
+          <span>No UII / 2D Barcode on this item (legacy equipment)</span>
+        </label>
+        <div id="iuidCaptureArea">
+          <div id="iuidPreview"></div>
+          <div id="iuidQuality" style="margin-bottom:8px;"></div>
+          <div class="grid-2">
+            <label class="btn btn-gold btn-lg cam-label">
+              🔍 Take IUID Close-Up (Auto-Scan)
+              <input type="file" id="inpIuidCam" accept="image/*" capture="environment" />
+            </label>
+            <label class="btn btn-lg cam-label">
+              🖼 Choose Close-Up
+              <input type="file" id="inpIuidGal" accept="image/*" />
+            </label>
+          </div>
+        </div>
+        <div id="decodeBanner" style="margin-top:8px;"></div>
+      </div>
+
+      <details style="margin-bottom:12px;">
+        <summary style="cursor:pointer;font-weight:700;color:var(--muted);padding:6px 0;">Optional Fields (Zero Typing Required — Auto-Filled When IUID Scans)</summary>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="field">
+            <label for="inpSerialHint">Serial Number (Optional / Auto-Decoded)</label>
+            <input type="text" id="inpSerialHint" placeholder="Auto-filled or leave blank" />
+          </div>
+          <div class="field">
+            <label for="inpUiiHint">Decoded UII Marker</label>
+            <input type="text" id="inpUiiHint" placeholder="Auto-filled from 2D IUID" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:8px;">
+          <label for="inpLocNote">Location / Bumper / Quick Note (Optional)</label>
+          <input type="text" id="inpLocNote" placeholder="e.g., Motor Pool Bay 2, Rack 4" />
+        </div>
+      </details>
+
+      <div class="grid-2">
+        <button type="button" id="btnPrevItem" class="btn btn-lg">← Previous Item</button>
+        <button type="button" id="btnNextItem" class="btn btn-primary btn-lg">Next Item →</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><span>3. Export &amp; Send to PBO</span></div>
+      <p style="margin:0 0 10px;font-size:0.84rem;color:var(--muted);">
+        Export one compact <code>.ftb.json</code> packet and email/send it to your PBO for NIPR GCSS-Army validation and AR 710-4 memorandum generation.
+      </p>
+      <div class="btn-row">
+        <button type="button" id="btnExport" class="btn btn-save">💾 Export FTB Packet (.ftb.json)</button>
+        <button type="button" id="btnCompact" class="btn">📦 Compress for Email</button>
+        <button type="button" id="btnPrintSheet" class="btn">🖨 Print / PDF Photo Sheet</button>
+        <button type="button" id="btnImportDraft" class="btn">📂 Resume Saved Packet</button>
+        <input type="file" id="inpDraftFile" accept=".json,.ftb.json" style="display:none;" />
+        <button type="button" id="btnReset" class="btn btn-danger">🗑 New Batch</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="printArea" class="print-only"></div>
+  <div id="localToast" style="display:none;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14284b;color:#fff;padding:9px 16px;border-radius:999px;font-weight:600;z-index:9600;border:1px solid #c8a23e;"></div>
+
+  <div id="verModal" class="modal-backdrop noprint">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h2>Version History · PBO Floor-to-Book Field Collector (V2)</h2>
+        <button type="button" id="closeVerModal" class="btn btn-sm">✕ Close</button>
+      </div>
+      <div id="verHistoryBody"></div>
+    </div>
+  </div>
+
+  <footer class="app-foot noprint">
+    PBO Floor-to-Book Field Collector · V2 · AR 710-4 para 16-20 · 100% Offline &amp; Data-Free
+  </footer>
+
+  <script>
+    const BUILDER_CREED = 'Win Systematically.';
+    console.info('%c' + BUILDER_CREED, 'color:#c8a23e;font-weight:700;');
+  </script>
+  <script>
+    /* PBO Floor-to-Book Suite — Shared Offline MIL-STD-130 IUID Parser, BarcodeDetector & Photo Quality Engine */
+(function (root) {
+  'use strict';
+
+  const GS = String.fromCharCode(29);
+  const RS = String.fromCharCode(30);
+  const EOT = String.fromCharCode(4);
+
+  function cleanCode(s) {
+    return String(s || '').trim().replace(/^[\s]+|[\s]+$/g, '');
+  }
+
+  /**
+   * Parse MIL-STD-130 / ISO 15434 2D Data Matrix / QR / Linear barcode payloads.
+   * Supports Format 06 (ASC MH10 Data Identifiers: 17V/12V CAGE, 1P Part, S Serial, 25S UII),
+   * Format 05 (GS1 AI: 8003/21), TEI Format 12 (MFR/CAG, PNO, SEQ, UII),
+   * and plain concatenated UII strings (e.g. D8X6910N823270358257).
+   */
+  function parseIuid(rawValue) {
+    const raw = String(rawValue || '').trim();
+    if (!raw) return { raw: '', uii: '', serial: '', cage: '', part: '', format: 'empty' };
+
+    const res = { raw, uii: '', serial: '', cage: '', part: '', format: 'plain' };
+
+    // Normalize common ASCII control tokens or literal <GS>/<RS>
+    const norm = raw
+      .replace(/<RS>|\[RS\]|\\x1e/gi, RS)
+      .replace(/<GS>|\[GS\]|\\x1d/gi, GS)
+      .replace(/<EOT>|\[EOT\]|\\x04/gi, EOT);
+
+    // ISO/IEC 15434 envelope: [)>RS06GS... or 06GS...
+    if (norm.includes(GS) || norm.includes(RS) || norm.startsWith('[)>')) {
+      const stripped = norm.replace(/^\[\)>[\x1e]?/, '').replace(/\x04$/, '');
+      const segments = stripped.split(/[\x1d\x1e\r\n]+/).filter(Boolean);
+      const header = segments[0] || '';
+      const isF12 = /^12\b/.test(header);
+      const isF06 = /^06\b/.test(header) || !isF12;
+      const body = (/^(05|06|12)$/.test(header)) ? segments.slice(1) : segments;
+
+      if (isF12) {
+        res.format = 'MIL-STD-130 (Format 12 TEI)';
+        for (const seg of body) {
+          const m = seg.match(/^([A-Z0-9]{3,4})\s+(.+)$/i);
+          if (!m) continue;
+          const k = m[1].toUpperCase(), v = m[2].trim();
+          if ((k === 'CAG' || k === 'MFR' || k === 'SPL') && !res.cage) res.cage = v;
+          else if ((k === 'PNO' || k === 'PNR') && !res.part) res.part = v;
+          else if ((k === 'SEQ' || k === 'SER') && !res.serial) res.serial = v;
+          else if (k === 'UII' && !res.uii) res.uii = v;
+        }
+      } else if (isF06) {
+        res.format = 'MIL-STD-130 (Format 06 DI)';
+        for (const seg of body) {
+          if (/^25S/i.test(seg)) res.uii = seg.slice(3).trim();
+          else if (/^(17V|12V|18V)/i.test(seg) && !res.cage) res.cage = seg.slice(3).trim();
+          else if (/^1P/i.test(seg) && !res.part) res.part = seg.slice(2).trim();
+          else if (/^30P/i.test(seg) && !res.part) res.part = seg.slice(3).trim();
+          else if (/^S/i.test(seg) && !/^S[0-9]?[A-Z]/i.test(seg.slice(0, 1)) && !res.serial) res.serial = seg.slice(1).trim();
+          else if (/^S(.+)/i.test(seg) && !res.serial) res.serial = seg.slice(1).trim();
+        }
+      }
+
+      if (!res.uii && res.cage && res.serial) {
+        // Construct 2 (D + CAGE + Part + Serial) or Construct 1 (D + CAGE + Serial)
+        const iac = 'D';
+        res.uii = res.part
+          ? (iac + res.cage + res.part + res.serial).toUpperCase().replace(/[^A-Z0-9-]/g, '')
+          : (iac + res.cage + res.serial).toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      }
+      return res;
+    }
+
+    // Key-value style QR (e.g., "UII: ... SN: ..." or "S/N: ...")
+    const snKv = raw.match(/(?:S\/?N|SERIAL(?:\s*NO\.?|\s*#)?)\s*[:=#-]\s*([A-Z0-9-]{3,30})/i);
+    const uiiKv = raw.match(/(?:UII|IUID)\s*[:=#-]\s*([A-Z0-9-]{8,50})/i);
+    if (snKv || uiiKv) {
+      res.format = 'Labeled QR';
+      if (snKv) res.serial = snKv[1].toUpperCase();
+      if (uiiKv) res.uii = uiiKv[1].toUpperCase();
+      return res;
+    }
+
+    // Plain concatenated DoD UII (typically starts with D/UN/LD + 5-char CAGE + part/serial, length >= 14)
+    const compact = raw.replace(/\s+/g, '').toUpperCase();
+    if (/^(D|UN|LD)[A-Z0-9-]{11,48}$/.test(compact)) {
+      res.format = 'Concatenated UII';
+      res.uii = compact;
+      if (compact.startsWith('D') && compact.length >= 6) res.cage = compact.slice(1, 6);
+      // Last alphanumeric run after hyphens, or trailing digits/alphanum hint
+      const tail = compact.split('-').pop() || '';
+      if (tail.length >= 4 && tail.length <= 16 && tail !== compact) res.serial = tail;
+      return res;
+    }
+
+    // Otherwise treat short clean alphanumeric barcode as a direct Serial Number
+    if (/^[A-Z0-9-]{3,24}$/.test(compact)) {
+      res.format = 'Direct Serial Barcode';
+      res.serial = compact;
+    } else {
+      res.uii = cleanCode(raw).slice(0, 64);
+    }
+    return res;
+  }
+
+  /**
+   * Decode 2D Data Matrix / QR / Linear barcode from an ImageBitmap, HTMLImageElement, or Canvas
+   * using the browser's built-in offline BarcodeDetector API (Chrome, Edge, Android WebView).
+   */
+  async function decodeFromImageSource(imgSource) {
+    if (typeof window === 'undefined' || !('BarcodeDetector' in window)) {
+      return { supported: false, found: false, parsed: null };
+    }
+    try {
+      const wanted = ['data_matrix', 'qr_code', 'code_128', 'code_39', 'pdf417', 'aztec'];
+      const avail = typeof window.BarcodeDetector.getSupportedFormats === 'function'
+        ? await window.BarcodeDetector.getSupportedFormats()
+        : wanted;
+      const formats = wanted.filter(f => avail.includes(f));
+      if (!formats.length) return { supported: false, found: false, parsed: null };
+      const detector = new window.BarcodeDetector({ formats });
+      const hits = await detector.detect(imgSource);
+      if (hits && hits.length > 0) {
+        // Prefer data_matrix or qr_code when multiple barcodes appear on one plate
+        const best = hits.find(h => h.format === 'data_matrix') || hits.find(h => h.format === 'qr_code') || hits[0];
+        const parsed = parseIuid(best.rawValue);
+        parsed.barcodeFormat = best.format;
+        return { supported: true, found: true, parsed };
+      }
+      return { supported: true, found: false, parsed: null };
+    } catch (e) {
+      return { supported: true, found: false, parsed: null, error: e.message };
+    }
+  }
+
+  /**
+   * Analyze photo sharpness (Laplacian variance) and brightness on an offscreen canvas.
+   * Flags blurry or under/over-exposed motor-pool photos immediately on capture.
+   */
+  function analyzePhotoQuality(canvas) {
+    const sampleW = 320;
+    const scale = Math.min(1, sampleW / Math.max(1, canvas.width));
+    const w = Math.max(32, Math.round(canvas.width * scale));
+    const h = Math.max(32, Math.round(canvas.height * scale));
+    const tmp = document.createElement('canvas');
+    tmp.width = w;
+    tmp.height = h;
+    const ctx = tmp.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(canvas, 0, 0, w, h);
+    const data = ctx.getImageData(0, 0, w, h).data;
+    const gray = new Float32Array(w * h);
+    let lumSum = 0;
+    for (let i = 0, p = 0; i < gray.length; i++, p += 4) {
+      const g = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+      gray[i] = g;
+      lumSum += g;
+    }
+    const avgLum = lumSum / gray.length;
+
+    // 4-neighbor Laplacian variance in center 70% region (where data plate / IUID sits)
+    const x0 = Math.floor(w * 0.15), x1 = Math.ceil(w * 0.85);
+    const y0 = Math.floor(h * 0.15), y1 = Math.ceil(h * 0.85);
+    let sum = 0, sumSq = 0, cnt = 0;
+    for (let y = Math.max(1, y0); y < Math.min(h - 1, y1); y++) {
+      for (let x = Math.max(1, x0); x < Math.min(w - 1, x1); x++) {
+        const idx = y * w + x;
+        const lap = gray[idx - 1] + gray[idx + 1] + gray[idx - w] + gray[idx + w] - 4 * gray[idx];
+        sum += lap;
+        sumSq += lap * lap;
+        cnt++;
+      }
+    }
+    const mean = cnt ? sum / cnt : 0;
+    const variance = cnt ? (sumSq / cnt - mean * mean) : 0;
+
+    let status = 'ok';
+    let label = 'Sharp & Readable';
+    if (avgLum < 42) { status = 'warn'; label = 'Too Dark — Add Light / Retake'; }
+    else if (avgLum > 235) { status = 'warn'; label = 'Glare / Washed Out — Retake'; }
+    else if (variance < 65) { status = 'warn'; label = 'Looks Blurry — Hold Steady & Retake'; }
+    return { status, label, sharpness: Math.round(variance), brightness: Math.round(avgLum) };
+  }
+
+  /**
+   * Load File/Blob -> resize to crisp audit JPEG DataURL + run quality check + optional IUID decode.
+   */
+  function processPhotoFile(file, opts) {
+    const maxDim = (opts && opts.maxDim) || 1400;
+    const quality = (opts && opts.quality) || 0.80;
+    const tryDecode = !!(opts && opts.tryDecode);
+
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read photo file'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image format'));
+        img.onload = async () => {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const qualityReport = analyzePhotoQuality(canvas);
+          let decodeResult = { supported: 'BarcodeDetector' in window, found: false, parsed: null };
+          if (tryDecode) {
+            // Try decoding full-res original image first for maximum 2D Data Matrix readability
+            decodeResult = await decodeFromImageSource(img);
+            if (!decodeResult.found) decodeResult = await decodeFromImageSource(canvas);
+          }
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          const approxKB = Math.round((dataUrl.length * 0.75) / 1024);
+          resolve({ dataUrl, width: w, height: h, approxKB, qualityReport, decodeResult });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function decodeDataUrl(dataUrl) {
+    return new Promise((resolve) => {
+      if (!dataUrl) return resolve({ supported: false, found: false, parsed: null });
+      const img = new Image();
+      img.onerror = () => resolve({ supported: false, found: false, parsed: null });
+      img.onload = async () => resolve(await decodeFromImageSource(img));
+      img.src = dataUrl;
+    });
+  }
+
+  root.FTB_IUID = { parseIuid, decodeFromImageSource, decodeDataUrl, analyzePhotoQuality, processPhotoFile };
+})(window);
+
+  </script>
+  <script>
+    /* PBO Floor-to-Book Field Collector — Offline Phone-First Engine (IndexedDB Persistence) */
+(function () {
+  'use strict';
+
+  const DB_NAME = 'PBO_FTB_COLLECTOR_V1';
+  const STORE_NAME = 'state';
+  const STATE_KEY = 'currentBatch';
+  const THEME_KEY = 'pbo_ftb_theme';
+  const PRESET_FYS = ['FY27', 'FY28', 'FY29', 'FY30', 'FY31', 'FY32', 'FY33', 'FY34', 'FY35', 'FY36', 'FY37'];
+  const VERSION_HISTORY = [
+    { ver: 'V2', date: '2026-12-23', notes: 'Split Quarter (Q1–Q4 bounded dropdown) and Fiscal Year (FY27–FY37 dropdown with custom FY fill-in); capped quarterly Sample Size at 25 per AR 710-4 para 16-20 / local policy.' },
+    { ver: 'V1', date: '2026-12-23', notes: 'Initial release: 100% offline phone-first Floor-to-Book Field Collector (AR 710-4 para 16-20). IndexedDB crash-proof photo storage, Laplacian blur/exposure detector, offline MIL-STD-130 IUID auto-decoder, No-UII fast toggle, and 1-file .ftb.json packet export for NIPR PBO Validator.' }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+  function todayIso() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function defaultQuarterCode() {
+    const m = new Date().getMonth() + 1;
+    return m >= 10 ? 'Q1' : (m <= 3 ? 'Q2' : (m <= 6 ? 'Q3' : 'Q4'));
+  }
+  function defaultFyCode() {
+    const m = new Date().getMonth() + 1;
+    const yr = (m >= 10 ? new Date().getFullYear() + 1 : new Date().getFullYear()) % 100;
+    const fy = 'FY' + String(yr).padStart(2, '0');
+    return PRESET_FYS.includes(fy) ? fy : 'FY27';
+  }
+  function syncQuarterLabel() {
+    const q = state.meta.quarterCode || defaultQuarterCode();
+    const fy = state.meta.fyCode === 'CUSTOM'
+      ? (state.meta.customFy || '').trim().toUpperCase()
+      : (state.meta.fyCode || defaultFyCode());
+    state.meta.quarter = fy ? `${q} ${fy}` : q;
+  }
+
+  function makeEmptyItem(num) {
+    return {
+      itemNo: num,
+      platePhoto: null,   // { dataUrl, approxKB, qualityReport }
+      iuidPhoto: null,    // { dataUrl, approxKB, qualityReport }
+      noUii: false,
+      decodedUii: '',
+      decodedSerial: '',
+      decodedCage: '',
+      decodedPart: '',
+      decodeFormat: '',
+      serialHint: '',
+      locationNote: '',
+      capturedAt: ''
+    };
+  }
+
+  function makeFreshState(count) {
+    const n = Math.max(1, Math.min(25, parseInt(count, 10) || 25));
+    const items = [];
+    for (let i = 1; i <= n; i++) items.push(makeEmptyItem(i));
+    const qCode = defaultQuarterCode();
+    const fyCode = defaultFyCode();
+    return {
+      schema: 'PBO-FTB-PACKET-V1',
+      collectorVersion: 'V2',
+      meta: {
+        quarterCode: qCode,
+        fyCode,
+        customFy: '',
+        quarter: `${qCode} ${fyCode}`,
+        orgHint: '',
+        uicHint: '',
+        evaluatorName: '',
+        evaluatorTitle: '',
+        sampleDate: todayIso(),
+        targetCount: n
+      },
+      activeIndex: 0,
+      items
+    };
+  }
+
+  let state = makeFreshState(25);
+  let dbPromise = null;
+
+  function openDb() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve) => {
+      if (!('indexedDB' in window)) return resolve(null);
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+    return dbPromise;
+  }
+
+  async function saveState() {
+    const db = await openDb();
+    if (!db) return;
+    try {
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(state, STATE_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) { /* quota fallback silent */ }
+  }
+
+  async function loadState() {
+    const db = await openDb();
+    if (!db) return;
+    try {
+      const saved = await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+      if (saved && Array.isArray(saved.items) && saved.items.length) {
+        state = saved;
+        if (state.items.length > 25) state.items = state.items.slice(0, 25);
+        state.meta = state.meta || {};
+        if (!state.meta.quarterCode) {
+          const m = String(state.meta.quarter || '').match(/\b(Q[1-4])\b/i);
+          state.meta.quarterCode = m ? m[1].toUpperCase() : defaultQuarterCode();
+        }
+        if (!state.meta.fyCode) {
+          const fm = String(state.meta.quarter || '').match(/\b(FY\d{2,4})\b/i);
+          const f = fm ? fm[1].toUpperCase() : defaultFyCode();
+          if (PRESET_FYS.includes(f)) { state.meta.fyCode = f; state.meta.customFy = ''; }
+          else { state.meta.fyCode = 'CUSTOM'; state.meta.customFy = f; }
+        }
+        syncQuarterLabel();
+      }
+    } catch (e) {}
+  }
+
+  function itemStatus(it) {
+    const hasPlate = !!(it.platePhoto && it.platePhoto.dataUrl);
+    const hasIuidDone = it.noUii || !!(it.iuidPhoto && it.iuidPhoto.dataUrl);
+    if (hasPlate && hasIuidDone) return 'complete';
+    if (hasPlate || (it.iuidPhoto && it.iuidPhoto.dataUrl)) return 'partial';
+    return 'empty';
+  }
+
+  function estimatePacketMB() {
+    let kb = 8;
+    for (const it of state.items) {
+      if (it.platePhoto) kb += (it.platePhoto.approxKB || 0) * 1.34;
+      if (it.iuidPhoto) kb += (it.iuidPhoto.approxKB || 0) * 1.34;
+    }
+    return (kb / 1024);
+  }
+
+  function toast(msg) {
+    if (window.FleetQoL && window.FleetQoL.showToast) window.FleetQoL.showToast(msg);
+    else {
+      const el = $('localToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+  }
+
+  function renderMeta() {
+    $('metaQuarterCode').value = state.meta.quarterCode || defaultQuarterCode();
+    const fyVal = state.meta.fyCode || defaultFyCode();
+    $('metaFy').value = PRESET_FYS.includes(fyVal) || fyVal === 'CUSTOM' ? fyVal : 'CUSTOM';
+    $('metaFyCustom').style.display = $('metaFy').value === 'CUSTOM' ? 'block' : 'none';
+    $('metaFyCustom').value = state.meta.customFy || '';
+    $('metaOrg').value = state.meta.orgHint || '';
+    $('metaUic').value = state.meta.uicHint || '';
+    $('metaEval').value = state.meta.evaluatorName || '';
+    $('metaEvalTitle').value = state.meta.evaluatorTitle || '';
+    $('metaDate').value = state.meta.sampleDate || todayIso();
+    $('metaTarget').value = Math.min(25, state.items.length);
+  }
+
+  function renderProgress() {
+    let done = 0, partial = 0, decoded = 0, warns = 0;
+    for (const it of state.items) {
+      const st = itemStatus(it);
+      if (st === 'complete') done++;
+      else if (st === 'partial') partial++;
+      if (it.decodedUii || it.decodedSerial) decoded++;
+      if ((it.platePhoto && it.platePhoto.qualityReport && it.platePhoto.qualityReport.status === 'warn') ||
+          (it.iuidPhoto && it.iuidPhoto.qualityReport && it.iuidPhoto.qualityReport.status === 'warn')) warns++;
+    }
+    const mb = estimatePacketMB();
+    $('kpiDone').textContent = `${done}/${state.items.length}`;
+    $('kpiDecoded').textContent = String(decoded);
+    $('kpiWarns').textContent = String(warns);
+    $('kpiSize').textContent = `${mb.toFixed(1)} MB`;
+    $('sizeWarn').style.display = mb > 8.5 ? 'block' : 'none';
+
+    const bar = $('pillGrid');
+    bar.innerHTML = state.items.map((it, idx) => {
+      const st = itemStatus(it);
+      const cls = ['item-pill', 'st-' + st, idx === state.activeIndex ? 'active' : ''].join(' ');
+      return `<button type="button" class="${cls}" data-idx="${idx}" aria-label="Item ${it.itemNo}">${it.itemNo}</button>`;
+    }).join('');
+  }
+
+  function renderActiveItem() {
+    const it = state.items[state.activeIndex];
+    if (!it) return;
+    const st = itemStatus(it);
+    $('itemHeading').textContent = `Item #${it.itemNo} of ${state.items.length}`;
+    $('itemStatusBadge').className = 'badge ' + (st === 'complete' ? 'b-ok' : (st === 'partial' ? 'b-warn' : 'b-muted'));
+    $('itemStatusBadge').textContent = st === 'complete' ? 'Ready' : (st === 'partial' ? '1 Photo Left' : 'Not Captured');
+
+    // Photo 1: Data Plate
+    if (it.platePhoto && it.platePhoto.dataUrl) {
+      $('platePreview').innerHTML = `<img src="${it.platePhoto.dataUrl}" alt="Item ${it.itemNo} Data Plate" class="photo-thumb" />`;
+      const q = it.platePhoto.qualityReport || { status: 'ok', label: 'Captured' };
+      $('plateQuality').innerHTML = `<span class="badge ${q.status === 'ok' ? 'b-ok' : 'b-warn'}">${q.status === 'ok' ? '✓' : '⚠'} ${esc(q.label)} (${it.platePhoto.approxKB} KB)</span>`;
+      $('btnClearPlate').style.display = 'inline-flex';
+    } else {
+      $('platePreview').innerHTML = `<div class="photo-empty">No Data Plate Photo Yet<br><small>Capture clean, readable nomenclature, NSN/Material &amp; Serial #</small></div>`;
+      $('plateQuality').innerHTML = '';
+      $('btnClearPlate').style.display = 'none';
+    }
+
+    // Photo 2: IUID / No UII
+    $('chkNoUii').checked = !!it.noUii;
+    $('iuidCaptureArea').style.display = it.noUii ? 'none' : 'block';
+    if (it.iuidPhoto && it.iuidPhoto.dataUrl) {
+      $('iuidPreview').innerHTML = `<img src="${it.iuidPhoto.dataUrl}" alt="Item ${it.itemNo} IUID Close-Up" class="photo-thumb" />`;
+      const q = it.iuidPhoto.qualityReport || { status: 'ok', label: 'Captured' };
+      $('iuidQuality').innerHTML = `<span class="badge ${q.status === 'ok' ? 'b-ok' : 'b-warn'}">${q.status === 'ok' ? '✓' : '⚠'} ${esc(q.label)} (${it.iuidPhoto.approxKB} KB)</span>`;
+      $('btnClearIuid').style.display = 'inline-flex';
+    } else {
+      $('iuidPreview').innerHTML = `<div class="photo-empty">No IUID Close-Up Yet<br><small>Fill frame with 2D Data Matrix / QR — auto-scans when supported</small></div>`;
+      $('iuidQuality').innerHTML = '';
+      $('btnClearIuid').style.display = 'none';
+    }
+
+    // Auto-decoded readout
+    if (it.noUii) {
+      $('decodeBanner').innerHTML = `<span class="badge b-info">Marked NO UII — Data Plate photo will be verified on NIPR desk</span>`;
+    } else if (it.decodedUii || it.decodedSerial) {
+      $('decodeBanner').innerHTML = `<span class="badge b-ok">✓ Auto-Decoded (${esc(it.decodeFormat || 'Barcode')})</span>` +
+        (it.decodedSerial ? ` <span class="badge b-info">SN: ${esc(it.decodedSerial)}</span>` : '') +
+        (it.decodedUii ? ` <span class="badge b-muted">UII: ${esc(it.decodedUii)}</span>` : '');
+    } else if (it.iuidPhoto) {
+      const msg = ('BarcodeDetector' in window)
+        ? 'Close-up saved (no barcode decoded on device — PBO NIPR desk can verify or zoom)'
+        : 'Close-up saved — PBO NIPR Edge browser will auto-decode IUID on import';
+      $('decodeBanner').innerHTML = `<span class="badge b-warn">${esc(msg)}</span>`;
+    } else {
+      $('decodeBanner').innerHTML = '';
+    }
+
+    $('inpSerialHint').value = it.serialHint || it.decodedSerial || '';
+    $('inpUiiHint').value = it.decodedUii || '';
+    $('inpLocNote').value = it.locationNote || '';
+    $('btnPrevItem').disabled = state.activeIndex <= 0;
+    $('btnNextItem').disabled = state.activeIndex >= state.items.length - 1;
+  }
+
+  function renderAll() {
+    renderMeta();
+    renderProgress();
+    renderActiveItem();
+  }
+
+  async function handlePhotoCapture(slot, file) {
+    if (!file) return;
+    const it = state.items[state.activeIndex];
+    try {
+      toast('Processing & checking sharpness...');
+      const processed = await window.FTB_IUID.processPhotoFile(file, {
+        maxDim: slot === 'iuid' ? 1200 : 1400,
+        quality: slot === 'iuid' ? 0.84 : 0.78,
+        tryDecode: true
+      });
+      const rec = {
+        dataUrl: processed.dataUrl,
+        approxKB: processed.approxKB,
+        qualityReport: processed.qualityReport
+      };
+      if (slot === 'plate') {
+        it.platePhoto = rec;
+      } else {
+        it.iuidPhoto = rec;
+        it.noUii = false;
+      }
+      it.capturedAt = new Date().toISOString();
+
+      if (processed.decodeResult && processed.decodeResult.found && processed.decodeResult.parsed) {
+        const p = processed.decodeResult.parsed;
+        if (p.uii) it.decodedUii = p.uii;
+        if (p.serial) {
+          it.decodedSerial = p.serial;
+          if (!it.serialHint) it.serialHint = p.serial;
+        }
+        if (p.cage) it.decodedCage = p.cage;
+        if (p.part) it.decodedPart = p.part;
+        it.decodeFormat = p.format || p.barcodeFormat || '2D IUID';
+        toast(`IUID decoded! ${p.serial ? 'SN: ' + p.serial : 'UII locked'}`);
+      } else if (processed.qualityReport.status === 'warn') {
+        toast('⚠ ' + processed.qualityReport.label);
+      } else {
+        toast(slot === 'plate' ? 'Data plate photo saved ✓' : 'IUID close-up saved ✓');
+      }
+
+      await saveState();
+      renderProgress();
+      renderActiveItem();
+    } catch (err) {
+      toast('Photo error: ' + err.message);
+    }
+  }
+
+  async function recompressForEmail() {
+    toast('Compressing photos for email delivery...');
+    for (const it of state.items) {
+      for (const key of ['platePhoto', 'iuidPhoto']) {
+        const ph = it[key];
+        if (!ph || !ph.dataUrl) continue;
+        await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1050;
+            let w = img.naturalWidth, h = img.naturalHeight;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            ph.dataUrl = c.toDataURL('image/jpeg', 0.68);
+            ph.approxKB = Math.round((ph.dataUrl.length * 0.75) / 1024);
+            resolve();
+          };
+          img.onerror = () => resolve();
+          img.src = ph.dataUrl;
+        });
+      }
+    }
+    await saveState();
+    renderProgress();
+    renderActiveItem();
+    toast(`Compressed! Packet is now ${estimatePacketMB().toFixed(1)} MB`);
+  }
+
+  function exportPacket() {
+    const filled = state.items.filter(it => itemStatus(it) !== 'empty');
+    if (!filled.length) {
+      toast('Capture at least 1 item before exporting.');
+      return;
+    }
+    syncQuarterLabel();
+    const payload = {
+      schema: 'PBO-FTB-PACKET-V1',
+      collectorVersion: 'V2',
+      exportedAt: new Date().toISOString(),
+      meta: state.meta,
+      items: state.items
+    };
+    const json = JSON.stringify(payload);
+    const blob = new Blob([json], { type: 'application/json' });
+    const qSlug = (state.meta.quarter || 'FTB').replace(/[^A-Za-z0-9]+/g, '_');
+    const tag = (state.meta.uicHint || state.meta.orgHint || 'SAMPLE').replace(/[^A-Za-z0-9]+/g, '_').slice(0, 24);
+    const fname = `FTB_Packet_${qSlug}_${tag}_${state.meta.sampleDate || todayIso()}.ftb.json`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fname;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast(`Exported ${fname} (${(blob.size / 1048576).toFixed(1)} MB)`);
+  }
+
+  function renderPrintSheet() {
+    const filled = state.items.filter(it => itemStatus(it) !== 'empty');
+    const hdr = `<div class="memo-paper">
+      <h2 style="margin:0 0 4px;">Floor-to-Book Field Sample Photo Sheet (AR 710-4 para 16-20)</h2>
+      <p style="margin:0 0 12px;font-size:10pt;">
+        <strong>Period:</strong> ${esc(state.meta.quarter)} &nbsp;|&nbsp;
+        <strong>Date:</strong> ${esc(state.meta.sampleDate)} &nbsp;|&nbsp;
+        <strong>Org/Tag:</strong> ${esc(state.meta.orgHint || state.meta.uicHint || 'Not specified')} &nbsp;|&nbsp;
+        <strong>Evaluator:</strong> ${esc(state.meta.evaluatorName || 'Not specified')} (${filled.length}/${state.items.length} items)
+      </p>`;
+    const cards = filled.map(it => `
+      <div class="evidence-card" style="border:1px solid #333;padding:8px;margin-bottom:10px;">
+        <div style="font-weight:700;margin-bottom:6px;">Item #${it.itemNo} — SN: ${esc(it.serialHint || it.decodedSerial || 'See Photo')} | UII: ${it.noUii ? 'NO UII' : esc(it.decodedUii || 'See Close-Up')} ${it.locationNote ? '| Note: ' + esc(it.locationNote) : ''}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div><div style="font-size:8pt;font-weight:700;">Data Plate</div>${it.platePhoto ? `<img src="${it.platePhoto.dataUrl}" style="max-width:100%;max-height:210px;object-fit:contain;" />` : '<em>None</em>'}</div>
+          <div><div style="font-size:8pt;font-weight:700;">IUID / QR Close-Up</div>${it.noUii ? '<em>Marked NO UII on item</em>' : (it.iuidPhoto ? `<img src="${it.iuidPhoto.dataUrl}" style="max-width:100%;max-height:210px;object-fit:contain;" />` : '<em>None</em>')}</div>
+        </div>
+      </div>`).join('');
+    $('printArea').innerHTML = hdr + (cards || '<p>No photos captured yet.</p>') + '</div>';
+    window.print();
+  }
+
+  function applyTheme(dark) {
+    document.documentElement.classList.toggle('fq-dark', dark);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    $('btnTheme').textContent = dark ? '☀ Light' : '☾ Dark';
+    try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) {}
+  }
+
+  function initVersionModal() {
+    $('verHistoryBody').innerHTML = VERSION_HISTORY.map(v =>
+      `<div style="margin-bottom:10px;"><strong>${esc(v.ver)}</strong> <span class="badge b-muted">${esc(v.date)}</span><p style="margin:4px 0 0;">${esc(v.notes)}</p></div>`
+    ).join('');
+    $('verPillBtn').addEventListener('click', () => $('verModal').classList.add('open'));
+    $('closeVerModal').addEventListener('click', () => $('verModal').classList.remove('open'));
+    $('verModal').addEventListener('click', (e) => { if (e.target === $('verModal')) $('verModal').classList.remove('open'); });
+  }
+
+  async function init() {
+    const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; } })();
+    applyTheme(savedTheme === 'dark');
+    $('btnTheme').addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('fq-dark')));
+    initVersionModal();
+
+    await loadState();
+    renderAll();
+
+    // Meta bindings
+    $('metaQuarterCode').addEventListener('change', (e) => {
+      state.meta.quarterCode = e.target.value;
+      syncQuarterLabel();
+      saveState();
+    });
+    $('metaFy').addEventListener('change', (e) => {
+      state.meta.fyCode = e.target.value;
+      $('metaFyCustom').style.display = e.target.value === 'CUSTOM' ? 'block' : 'none';
+      if (e.target.value === 'CUSTOM') $('metaFyCustom').focus();
+      syncQuarterLabel();
+      saveState();
+    });
+    $('metaFyCustom').addEventListener('input', (e) => {
+      state.meta.customFy = e.target.value.toUpperCase();
+      syncQuarterLabel();
+      saveState();
+    });
+    const bindMeta = (id, key, upper) => {
+      $(id).addEventListener('input', (e) => {
+        state.meta[key] = upper ? e.target.value.toUpperCase() : e.target.value;
+        saveState();
+      });
+    };
+    bindMeta('metaOrg', 'orgHint');
+    bindMeta('metaUic', 'uicHint', true);
+    bindMeta('metaEval', 'evaluatorName');
+    bindMeta('metaEvalTitle', 'evaluatorTitle');
+    bindMeta('metaDate', 'sampleDate');
+
+    $('metaTarget').addEventListener('change', async (e) => {
+      const target = Math.max(1, Math.min(25, parseInt(e.target.value, 10) || 25));
+      e.target.value = target;
+      state.meta.targetCount = target;
+      while (state.items.length < target) state.items.push(makeEmptyItem(state.items.length + 1));
+      if (state.items.length > target) state.items = state.items.slice(0, target);
+      if (state.activeIndex >= state.items.length) state.activeIndex = state.items.length - 1;
+      await saveState();
+      renderAll();
+    });
+
+    // Pill jump
+    $('pillGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-idx]');
+      if (!btn) return;
+      state.activeIndex = parseInt(btn.getAttribute('data-idx'), 10) || 0;
+      saveState();
+      renderProgress();
+      renderActiveItem();
+    });
+
+    $('btnPrevItem').addEventListener('click', () => {
+      if (state.activeIndex > 0) { state.activeIndex--; saveState(); renderProgress(); renderActiveItem(); }
+    });
+    $('btnNextItem').addEventListener('click', () => {
+      if (state.activeIndex < state.items.length - 1) { state.activeIndex++; saveState(); renderProgress(); renderActiveItem(); }
+    });
+
+    // Photo captures (camera + gallery)
+    $('inpPlateCam').addEventListener('change', (e) => { handlePhotoCapture('plate', e.target.files[0]); e.target.value = ''; });
+    $('inpPlateGal').addEventListener('change', (e) => { handlePhotoCapture('plate', e.target.files[0]); e.target.value = ''; });
+    $('inpIuidCam').addEventListener('change', (e) => { handlePhotoCapture('iuid', e.target.files[0]); e.target.value = ''; });
+    $('inpIuidGal').addEventListener('change', (e) => { handlePhotoCapture('iuid', e.target.files[0]); e.target.value = ''; });
+
+    $('btnClearPlate').addEventListener('click', async () => {
+      state.items[state.activeIndex].platePhoto = null;
+      await saveState(); renderProgress(); renderActiveItem();
+    });
+    $('btnClearIuid').addEventListener('click', async () => {
+      const it = state.items[state.activeIndex];
+      it.iuidPhoto = null; it.decodedUii = ''; it.decodedSerial = ''; it.decodeFormat = '';
+      await saveState(); renderProgress(); renderActiveItem();
+    });
+    $('chkNoUii').addEventListener('change', async (e) => {
+      const it = state.items[state.activeIndex];
+      it.noUii = e.target.checked;
+      if (it.noUii) { it.iuidPhoto = null; it.decodedUii = ''; }
+      await saveState(); renderProgress(); renderActiveItem();
+    });
+
+    $('inpSerialHint').addEventListener('input', (e) => { state.items[state.activeIndex].serialHint = e.target.value.toUpperCase(); saveState(); });
+    $('inpUiiHint').addEventListener('input', (e) => { state.items[state.activeIndex].decodedUii = e.target.value.toUpperCase(); saveState(); });
+    $('inpLocNote').addEventListener('input', (e) => { state.items[state.activeIndex].locationNote = e.target.value; saveState(); });
+
+    $('btnExport').addEventListener('click', exportPacket);
+    $('btnCompact').addEventListener('click', recompressForEmail);
+    $('btnPrintSheet').addEventListener('click', renderPrintSheet);
+    $('btnImportDraft').addEventListener('click', () => $('inpDraftFile').click());
+    $('inpDraftFile').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const obj = JSON.parse(r.result);
+          if (!obj || !Array.isArray(obj.items)) throw new Error('Invalid .ftb.json packet');
+          state = obj; state.activeIndex = 0;
+          await saveState(); renderAll(); toast('Packet loaded into collector ✓');
+        } catch (err) { toast('Load failed: ' + err.message); }
+      };
+      r.readAsText(f);
+      e.target.value = '';
+    });
+    $('btnReset').addEventListener('click', async () => {
+      if (!confirm('Clear all captured photos and start a fresh sampling batch?')) return;
+      state = makeFreshState(state.meta.targetCount || 25);
+      await saveState(); renderAll(); toast('Fresh batch ready');
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+
+  </script>
+  <script>
+    /* FLEET-QOL-JS:START */
+    /* Shared Offline HTML Fleet QoL Engine | Version: 2.3.1 | Managed via /fleet-upgrade */
+(function () {
+  if (window.__FLEET_QOL_LOADED__) return;
+  window.__FLEET_QOL_LOADED__ = '2.3.1';
+
+  const QR_SALT = 'coc-qr-v62';
+  const QR_HASH = 'b5468cab20e6d05f';
+  const BUILDER_OVERRIDE_SALT = 'csdp-7768-bldr';
+  const BUILDER_OVERRIDE_HASH = '2877c6b59f796daf';
+  function hashWithSalt(salt, pw) {
+    const s = String(salt || '') + '|' + String(pw || '').trim();
+    let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ (c + i * 31), 0x85ebca6b) >>> 0;
+    }
+    return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
+  function isBuilderOverride(pw) {
+    return hashWithSalt(BUILDER_OVERRIDE_SALT, pw) === BUILDER_OVERRIDE_HASH;
+  }
+  function isValidQrPass(pw) {
+    return hashWithSalt(QR_SALT, pw) === QR_HASH || isBuilderOverride(pw);
+  }
+
+  const skipRaw = (document.documentElement.getAttribute('data-fq-skip') ||
+    (document.body && document.body.getAttribute('data-fq-skip')) || '').toLowerCase();
+  const skipSet = new Set(skipRaw.split(',').map(s => s.trim()).filter(Boolean));
+  const enabled = (name) => !skipSet.has(name);
+
+  let toastEl = null;
+  let toastTimer = null;
+  function showToast(msg, ms) {
+    if (!document.body || !msg) return;
+    if (!toastEl) {
+      toastEl = document.createElement('div');
+      toastEl.className = 'fq-toast fq-noprint noprint';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = String(msg);
+    toastEl.classList.add('fq-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl && toastEl.classList.remove('fq-show'), ms || 2200);
+  }
+
+  function findPrimarySearchInput() {
+    const selectors = [
+      'input[type="search"]',
+      'input[id*="search" i]',
+      'input[class*="search" i]',
+      'input[placeholder*="search" i]',
+      'input[placeholder*="filter" i]'
+    ];
+    for (const sel of selectors) {
+      const list = document.querySelectorAll(sel);
+      for (const el of list) {
+        if (el.offsetParent !== null && !el.disabled && !el.readOnly) return el;
+      }
+    }
+    return null;
+  }
+
+  function hideNativeFixedBackToTop() {
+    const btns = document.querySelectorAll('button, a');
+    for (const el of btns) {
+      if (el.classList.contains('fq-btt')) continue;
+      if (el.closest('.mobileSticky, .msBtns')) continue;
+      const cs = getComputedStyle(el);
+      const isKnown = el.matches('#topBtn.top-btn, button.top-btn[aria-label*="top" i], .back-to-top, #backToTop, [data-back-to-top]');
+      if (!isKnown && cs.position !== 'fixed') continue;
+      const meta = ((el.textContent || '') + ' ' + (el.getAttribute('aria-label') || '') + ' ' + (el.title || '') + ' ' + (el.id || '')).toLowerCase();
+      if (isKnown || meta.includes('back to top') || meta.includes('scroll back to top') || /^\s*↑\s*top\s*$/i.test(el.textContent || '')) {
+        el.setAttribute('data-fq-hidden-btt', '1');
+      }
+    }
+  }
+
+  function initBackToTop() {
+    if (!enabled('back-to-top') || !document.body) return;
+    hideNativeFixedBackToTop();
+    if (document.querySelector('.fq-btt')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fq-btt fq-noprint noprint';
+    btn.title = 'Back to top';
+    btn.setAttribute('aria-label', 'Back to top');
+    btn.textContent = '↑';
+    btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    document.body.appendChild(btn);
+    const toggle = () => {
+      if (window.scrollY > 360) btn.classList.add('fq-show');
+      else btn.classList.remove('fq-show');
+    };
+    window.addEventListener('scroll', toggle, { passive: true });
+    toggle();
+  }
+
+  function hasNativeQrTrigger() {
+    const btns = document.querySelectorAll('button, a');
+    for (const b of btns) {
+      if (b.classList.contains('fq-qr-hdr-btn') || b.classList.contains('fq-qr-menu-item')) continue;
+      const txt = (b.textContent || '').trim();
+      const idCls = (b.id || '') + ' ' + (b.className || '');
+      if (/\bqr\b/i.test(txt) || /qrBtn|openQr|showQr|qr-btn/i.test(idCls)) return true;
+    }
+    return false;
+  }
+
+  let qrModalEl = null;
+  let qrRefs = null;
+  function resetQrLock() {
+    if (!qrRefs) return;
+    qrRefs.img.removeAttribute('src');
+    qrRefs.inp.value = '';
+    qrRefs.err.textContent = '';
+    qrRefs.lockView.style.display = 'block';
+    qrRefs.revealView.style.display = 'none';
+  }
+  function openQrModal() {
+    const qr = window.__FLEET_QR__;
+    if (!qr || !qr.dataUri || !document.body) {
+      showToast('QR image not embedded for this tool.');
+      return;
+    }
+    if (!qrModalEl) {
+      qrModalEl = document.createElement('div');
+      qrModalEl.className = 'fq-qr-modal fq-noprint noprint';
+      qrModalEl.setAttribute('role', 'dialog');
+      qrModalEl.setAttribute('aria-modal', 'true');
+      qrModalEl.setAttribute('aria-label', 'Share App — QR Code');
+
+      const card = document.createElement('div');
+      card.className = 'fq-qr-card';
+
+      const head = document.createElement('div');
+      head.className = 'fq-qr-head';
+      const title = document.createElement('h3');
+      title.className = 'fq-qr-title';
+      title.textContent = 'Share App — QR Code';
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'fq-qr-close';
+      closeBtn.setAttribute('aria-label', 'Close QR dialog');
+      closeBtn.textContent = '×';
+      closeBtn.addEventListener('click', closeQrModal);
+      head.appendChild(title);
+      head.appendChild(closeBtn);
+
+      const body = document.createElement('div');
+      body.className = 'fq-qr-body';
+
+      // Lock View (default — QR never exposed before passcode)
+      const lockView = document.createElement('form');
+      lockView.className = 'fq-qr-lock';
+      const note = document.createElement('p');
+      note.className = 'fq-qr-lock-note';
+      note.innerHTML = 'Enter Password to Display QR Code<br><strong>Hint:</strong> &ldquo;win&rdquo;';
+      const row = document.createElement('div');
+      row.className = 'fq-qr-row';
+      const inp = document.createElement('input');
+      inp.type = 'password';
+      inp.className = 'fq-qr-inp';
+      inp.placeholder = 'Enter password (all lowercase)...';
+      inp.autocomplete = 'off';
+      inp.autocapitalize = 'off';
+      inp.setAttribute('autocorrect', 'off');
+      inp.spellcheck = false;
+      const confirmBtn = document.createElement('button');
+      confirmBtn.type = 'submit';
+      confirmBtn.className = 'fq-qr-btn';
+      confirmBtn.textContent = 'Confirm';
+      row.appendChild(inp);
+      row.appendChild(confirmBtn);
+      const err = document.createElement('div');
+      err.className = 'fq-qr-err';
+      lockView.appendChild(note);
+      lockView.appendChild(row);
+      lockView.appendChild(err);
+
+      // Reveal View (hidden until passcode verified)
+      const revealView = document.createElement('div');
+      revealView.className = 'fq-qr-reveal';
+      revealView.style.display = 'none';
+      const appLabel = document.createElement('p');
+      appLabel.className = 'fq-qr-lock-note';
+      appLabel.style.fontWeight = '700';
+      appLabel.textContent = (qr.name || document.title) + (qr.version ? ' · ' + qr.version : '');
+      const frame = document.createElement('div');
+      frame.className = 'fq-qr-frame';
+      const img = document.createElement('img');
+      img.className = 'fq-qr-img';
+      img.alt = 'Scan QR code to open ' + (qr.name || 'this tool');
+      frame.appendChild(img);
+      const sub = document.createElement('p');
+      sub.className = 'fq-qr-sub';
+      sub.textContent = 'Point any phone camera at this QR code to open this offline tool.';
+      const actions = document.createElement('div');
+      actions.className = 'fq-qr-actions';
+      const done = document.createElement('button');
+      done.type = 'button';
+      done.className = 'fq-qr-btn';
+      done.textContent = 'Close';
+      done.addEventListener('click', closeQrModal);
+      actions.appendChild(done);
+      revealView.appendChild(appLabel);
+      revealView.appendChild(frame);
+      revealView.appendChild(sub);
+      revealView.appendChild(actions);
+
+      lockView.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = String(inp.value || '').trim();
+        if (!val) {
+          err.textContent = 'Enter password (all lowercase).';
+          inp.focus();
+          return;
+        }
+        if (!isValidQrPass(val)) {
+          err.textContent = 'Incorrect password. Check the hint and use all lowercase.';
+          inp.select();
+          inp.focus();
+          return;
+        }
+        err.textContent = '';
+        img.src = qr.dataUri;
+        lockView.style.display = 'none';
+        revealView.style.display = 'flex';
+      });
+
+      body.appendChild(lockView);
+      body.appendChild(revealView);
+      card.appendChild(head);
+      card.appendChild(body);
+      qrModalEl.appendChild(card);
+      qrModalEl.addEventListener('click', (e) => { if (e.target === qrModalEl) closeQrModal(); });
+      document.body.appendChild(qrModalEl);
+      qrRefs = { lockView, revealView, inp, err, img };
+    }
+    resetQrLock();
+    qrModalEl.classList.add('fq-open');
+    setTimeout(() => qrRefs && qrRefs.inp.focus(), 40);
+  }
+
+  function closeQrModal() {
+    if (qrModalEl) qrModalEl.classList.remove('fq-open');
+    resetQrLock();
+  }
+
+  function closeAnyMoreMenus() {
+    document.querySelectorAll('#moreMenu, .more-menu, .moreMenu').forEach((m) => {
+      m.classList.remove('open');
+      if (m.classList.contains('s1-more-menu') || document.getElementById('miQrCode')) {
+        m.classList.add('hidden');
+      }
+    });
+    const bd = document.getElementById('moreBackdrop');
+    if (bd) bd.classList.remove('open');
+    document.querySelectorAll('#moreBtn, [aria-controls="moreMenu"]').forEach((b) => {
+      b.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function wireNativeQrInterceptors() {
+    const qr = window.__FLEET_QR__;
+    if (!qr || !qr.dataUri) return;
+    ['moreQrBtn', 'btnMenuQrCode', 'miQrCode'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (!btn || btn.dataset.fqQrIntercept) return;
+      btn.dataset.fqQrIntercept = '1';
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeAnyMoreMenus();
+        openQrModal();
+      }, true);
+    });
+  }
+
+  function wireBuilderOverrideHooks() {
+    // Allow secondary authorization PIN on sealed-packet unlock
+    if (window.COC_SEAL_UTILS && typeof window.COC_SEAL_UTILS.verifyUnlockPin === 'function' && !window.COC_SEAL_UTILS._fqHooked) {
+      const origVerify = window.COC_SEAL_UTILS.verifyUnlockPin;
+      window.COC_SEAL_UTILS.verifyUnlockPin = function (entered, st) {
+        if (isBuilderOverride(entered)) return true;
+        return origVerify.call(this, entered, st);
+      };
+      window.COC_SEAL_UTILS._fqHooked = true;
+    }
+  }
+
+  function findMoreMenu() {
+    return document.getElementById('moreMenu') ||
+      document.querySelector('.more-menu, .moreMenu, [role="menu"]');
+  }
+
+  function initQrShare() {
+    if (!enabled('qr') || !document.body) return;
+    const qr = window.__FLEET_QR__;
+    if (!qr || !qr.dataUri) return;
+    wireNativeQrInterceptors();
+    if (hasNativeQrTrigger()) return;
+    if (document.querySelector('.fq-qr-hdr-btn, .fq-qr-menu-item')) return;
+
+    // Priority 1: Place inside existing More dropdown menu if the tool has one
+    const moreMenu = findMoreMenu();
+    if (moreMenu) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'fq-qr-menu-item fq-noprint noprint';
+      item.setAttribute('role', 'menuitem');
+      item.title = 'Display passcode-gated QR code';
+      item.innerHTML = '<span>QR Code</span><span class="fq-qr-menu-hint">Passcode</span>';
+      item.addEventListener('click', openQrModal);
+      moreMenu.appendChild(item);
+      return;
+    }
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fq-qr-hdr-btn fq-noprint noprint';
+    btn.title = 'Share App — QR Code (Passcode Protected)';
+    btn.setAttribute('aria-label', 'Open Passcode-Protected Share QR Code');
+    btn.textContent = 'QR Code';
+    btn.addEventListener('click', openQrModal);
+
+    // Priority 2: Place inside top header right-side action container
+    const header = document.querySelector('header, .topbar');
+    if (header) {
+      const actionBar = header.querySelector('.top-actions, .topbar-badges, .hdr-actions, .header-actions, .toolbar-actions');
+      if (actionBar) {
+        actionBar.appendChild(btn);
+        return;
+      }
+      // Priority 3: Align cleanly on the right side of the title row (.brand-row) — never pull .ver-badge away from title
+      const brandRow = header.querySelector('.brand-row');
+      if (brandRow) {
+        const rightGroup = document.createElement('div');
+        rightGroup.className = 'fq-hdr-right';
+        rightGroup.appendChild(btn);
+        brandRow.appendChild(rightGroup);
+        return;
+      }
+      const fallbackWrap = document.createElement('div');
+      fallbackWrap.className = 'fq-hdr-right';
+      fallbackWrap.style.marginTop = '8px';
+      fallbackWrap.appendChild(btn);
+      header.appendChild(fallbackWrap);
+    }
+  }
+
+  function initShortcuts() {
+    if (!enabled('shortcuts')) return;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && qrModalEl && qrModalEl.classList.contains('fq-open')) {
+        closeQrModal();
+        return;
+      }
+      const tag = (e.target && e.target.tagName || '').toUpperCase();
+      const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+      if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const inp = findPrimarySearchInput();
+        if (inp) {
+          e.preventDefault();
+          inp.focus();
+          if (typeof inp.select === 'function') inp.select();
+        }
+      }
+    });
+  }
+
+  function isAnyDarkActive() {
+    const de = document.documentElement;
+    return de.classList.contains('fq-dark') ||
+      de.getAttribute('data-theme') === 'dark' ||
+      (document.body && document.body.getAttribute('data-theme') === 'dark');
+  }
+
+  function findAllNativeThemeToggles() {
+    const found = [];
+    const seen = new Set();
+    const add = (el) => {
+      if (!el || seen.has(el)) return;
+      if (el.classList.contains('fq-theme-hdr-btn') || el.classList.contains('fq-theme-menu-item')) return;
+      seen.add(el);
+      found.push(el);
+    };
+    document.querySelectorAll('#themeBtn, #btnTheme, #btnMenuDarkMode, #miThemeToggle, [data-theme-toggle]').forEach(add);
+    document.querySelectorAll('button, [role="menuitem"]').forEach((b) => {
+      const t = (b.textContent || '').trim().toLowerCase();
+      if (t.includes('dark mode') || t.includes('light mode') || t.includes('toggle theme')) add(b);
+    });
+    return found;
+  }
+
+  function findNativeThemeToggle() {
+    return findAllNativeThemeToggles()[0] || null;
+  }
+
+  let fqThemeBtnRef = null;
+  let fqThemeHintRef = null;
+  function setFqDark(isDark, persist) {
+    document.documentElement.classList.toggle('fq-dark', !!isDark);
+    document.documentElement.setAttribute('data-fq-theme', isDark ? 'dark' : 'light');
+    if (fqThemeBtnRef) {
+      fqThemeBtnRef.textContent = isDark ? '☀ Light' : '☾ Dark';
+      fqThemeBtnRef.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    }
+    if (fqThemeHintRef) {
+      fqThemeHintRef.textContent = isDark ? 'On' : 'Off';
+    }
+    if (persist) {
+      try { localStorage.setItem('fq_theme_pref', isDark ? 'dark' : 'light'); } catch (e) {}
+    }
+  }
+
+  function toggleTheme() {
+    const nativeBtn = findNativeThemeToggle();
+    if (nativeBtn) {
+      nativeBtn.click();
+      return;
+    }
+    setFqDark(!document.documentElement.classList.contains('fq-dark'), true);
+  }
+
+  function getMoreMenuInsertAnchor(moreMenu) {
+    if (!moreMenu) return null;
+    for (let el = moreMenu.firstElementChild; el; el = el.nextElementSibling) {
+      const cls = (el.className || '').toString().toLowerCase();
+      if (cls.includes('mob-head') || cls.includes('menu-head') || cls.includes('more-head')) continue;
+      return el;
+    }
+    return null;
+  }
+
+  function formatMoreThemeItem(el) {
+    if (!el) return;
+    const dark = isAnyDarkActive();
+    const spans = el.querySelectorAll('span');
+    if (spans.length >= 2) {
+      if (spans[0].textContent !== 'Dark Mode') spans[0].textContent = 'Dark Mode';
+      const want = dark ? 'On' : 'Off';
+      if (spans[spans.length - 1].textContent !== want) spans[spans.length - 1].textContent = want;
+    } else {
+      el.innerHTML = '<span>Dark Mode</span><span class="fq-qr-menu-hint">' + (dark ? 'On' : 'Off') + '</span>';
+    }
+    el.setAttribute('aria-pressed', dark ? 'true' : 'false');
+  }
+
+  function formatHeaderThemeBtn(btn) {
+    if (!btn) return;
+    const dark = isAnyDarkActive();
+    const want = dark ? '☀ Light' : '☾ Dark';
+    if (btn.textContent !== want) btn.textContent = want;
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    btn.title = 'Toggle Dark / Light Mode';
+  }
+
+  function watchThemeLabel(fn) {
+    fn();
+    const mo = new MutationObserver(() => setTimeout(fn, 15));
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+    if (document.body) mo.observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+
+  function ensureNativeThemeUniform(allNative) {
+    const moreMenu = findMoreMenu();
+    if (moreMenu) {
+      // Rule A: Tool HAS a More menu -> single Dark Mode switch as #1 inside More ("Dark Mode | On/Off"), ZERO outside duplicate!
+      const inMore = allNative.find(b => moreMenu.contains(b)) || null;
+      const outside = allNative.filter(b => !moreMenu.contains(b));
+      // Hide every outside/header duplicate theme button (still clickable programmatically if needed)
+      outside.forEach(b => b.setAttribute('data-fq-hidden-theme', '1'));
+      const anchor = getMoreMenuInsertAnchor(moreMenu);
+
+      if (inMore) {
+        if (anchor && inMore !== anchor) moreMenu.insertBefore(inMore, anchor);
+        watchThemeLabel(() => formatMoreThemeItem(inMore));
+        inMore.addEventListener('click', () => setTimeout(() => formatMoreThemeItem(inMore), 25));
+        return;
+      }
+
+      const driver = outside[0];
+      if (driver && !moreMenu.querySelector('.fq-theme-menu-item')) {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'fq-qr-menu-item fq-theme-menu-item fq-noprint noprint';
+        item.setAttribute('role', 'menuitem');
+        item.title = 'Toggle Dark / Light Mode';
+        item.innerHTML = '<span>Dark Mode</span><span class="fq-qr-menu-hint">Off</span>';
+        item.addEventListener('click', () => {
+          driver.click();
+          setTimeout(() => formatMoreThemeItem(item), 25);
+          closeAnyMoreMenus();
+        });
+        if (anchor) moreMenu.insertBefore(item, anchor);
+        else moreMenu.appendChild(item);
+        watchThemeLabel(() => formatMoreThemeItem(item));
+      }
+      return;
+    }
+
+    // Rule B: Tool has NO More menu -> single uniform top-right button ("☾ Dark" / "☀ Light")
+    const primary = allNative[0];
+    allNative.slice(1).forEach(b => b.setAttribute('data-fq-hidden-theme', '1'));
+    if (primary) {
+      // Ensure it sits at the rightmost slot of its top-right header action group
+      const parent = primary.parentElement;
+      if (parent && parent.closest('header, .topbar, .hdr, .hero, .head')) {
+        parent.appendChild(primary);
+      }
+      watchThemeLabel(() => formatHeaderThemeBtn(primary));
+      primary.addEventListener('click', () => setTimeout(() => formatHeaderThemeBtn(primary), 25));
+    }
+  }
+
+  function initDarkMode() {
+    if (!enabled('dark-mode') || !document.body) return;
+    const allNative = findAllNativeThemeToggles();
+    if (allNative.length) {
+      ensureNativeThemeUniform(allNative);
+      return;
+    }
+    if (document.querySelector('.fq-theme-hdr-btn, .fq-theme-menu-item')) return;
+
+    let saved = '';
+    try { saved = localStorage.getItem('fq_theme_pref') || ''; } catch (e) {}
+    const startDark = saved === 'dark';
+
+    // Rule A: Tool HAS a More menu -> single Dark Mode switch as #1 action item ("Dark Mode | On/Off")
+    const moreMenu = findMoreMenu();
+    if (moreMenu) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'fq-qr-menu-item fq-theme-menu-item fq-noprint noprint';
+      item.setAttribute('role', 'menuitem');
+      item.title = 'Toggle Dark / Light Mode';
+      const lbl = document.createElement('span');
+      lbl.textContent = 'Dark Mode';
+      const hint = document.createElement('span');
+      hint.className = 'fq-qr-menu-hint';
+      hint.textContent = startDark ? 'On' : 'Off';
+      item.appendChild(lbl);
+      item.appendChild(hint);
+      fqThemeHintRef = hint;
+      item.addEventListener('click', () => {
+        setFqDark(!document.documentElement.classList.contains('fq-dark'), true);
+        closeAnyMoreMenus();
+      });
+      const anchor = getMoreMenuInsertAnchor(moreMenu);
+      if (anchor) moreMenu.insertBefore(item, anchor);
+      else moreMenu.appendChild(item);
+      setFqDark(startDark, false);
+      return;
+    }
+
+    // Rule B: Tool has NO More menu -> single uniform top-right corner button ("☾ Dark" / "☀ Light")
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fq-theme-hdr-btn fq-noprint noprint';
+    btn.title = 'Toggle Dark / Light Mode';
+    btn.setAttribute('aria-label', 'Toggle Dark or Light Mode');
+    btn.addEventListener('click', () => setFqDark(!document.documentElement.classList.contains('fq-dark'), true));
+    fqThemeBtnRef = btn;
+
+    const header = document.querySelector('header, .topbar');
+    if (header) {
+      const rightGroup = header.querySelector('.fq-hdr-right');
+      if (rightGroup) {
+        rightGroup.appendChild(btn);
+        setFqDark(startDark, false);
+        return;
+      }
+      const actionBar = header.querySelector('.top-actions, .topbar-badges, .hdr-actions, .header-actions, .toolbar-actions');
+      if (actionBar) {
+        actionBar.appendChild(btn);
+        setFqDark(startDark, false);
+        return;
+      }
+      const brandRow = header.querySelector('.brand-row');
+      if (brandRow) {
+        const rg = document.createElement('div');
+        rg.className = 'fq-hdr-right';
+        rg.appendChild(btn);
+        brandRow.appendChild(rg);
+        setFqDark(startDark, false);
+        return;
+      }
+      const fallbackWrap = document.createElement('div');
+      fallbackWrap.className = 'fq-hdr-right';
+      fallbackWrap.style.marginTop = '8px';
+      fallbackWrap.appendChild(btn);
+      header.appendChild(fallbackWrap);
+    }
+    setFqDark(startDark, false);
+  }
+
+  /* ===== Uniform Header Layout Standard (PBO-DAR-SOP): Version Pill Next to Title + Exposed Theme Toggle Far Right ===== */
+  function openAutoVerModal(verTag) {
+    let dlg = document.getElementById('fqAutoVerModal');
+    if (!dlg) {
+      dlg = document.createElement('div');
+      dlg.id = 'fqAutoVerModal';
+      dlg.className = 'fq-qr-modal fq-noprint noprint';
+      dlg.setAttribute('role', 'dialog');
+      dlg.setAttribute('aria-modal', 'true');
+      dlg.setAttribute('aria-label', 'Version Information');
+      const card = document.createElement('div');
+      card.className = 'fq-qr-card';
+      card.style.textAlign = 'left';
+      const head = document.createElement('div');
+      head.className = 'fq-qr-head';
+      const t = document.createElement('h3');
+      t.className = 'fq-qr-title';
+      t.textContent = 'Version Info · ' + verTag;
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'fq-qr-close';
+      x.textContent = '×';
+      x.addEventListener('click', () => dlg.classList.remove('fq-open'));
+      head.appendChild(t);
+      head.appendChild(x);
+      const body = document.createElement('div');
+      body.className = 'fq-qr-body';
+      body.style.textAlign = 'left';
+      const p1 = document.createElement('p');
+      p1.className = 'fq-qr-lock-note';
+      p1.style.fontWeight = '700';
+      p1.textContent = document.title;
+      const p2 = document.createElement('p');
+      p2.className = 'fq-qr-sub';
+      p2.textContent = '100% offline single-file HTML tool · Fleet QoL v' + (window.FleetQoL ? window.FleetQoL.version : '2.3.0') + ' (Unified Executive Header & Soft Warm Dark Mode).';
+      const acts = document.createElement('div');
+      acts.className = 'fq-qr-actions';
+      const ok = document.createElement('button');
+      ok.type = 'button';
+      ok.className = 'fq-qr-btn';
+      ok.textContent = 'Close';
+      ok.addEventListener('click', () => dlg.classList.remove('fq-open'));
+      acts.appendChild(ok);
+      body.appendChild(p1);
+      body.appendChild(p2);
+      body.appendChild(acts);
+      card.appendChild(head);
+      card.appendChild(body);
+      dlg.appendChild(card);
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.classList.remove('fq-open'); });
+      document.body.appendChild(dlg);
+    }
+    dlg.classList.add('fq-open');
+  }
+
+  function initUniformHeaderLayout() {
+    if (!enabled('header-layout') || !document.body) return;
+    const header = document.querySelector('header, .topbar');
+    if (!header) return;
+
+    // 1. Place Version Pill right next to the HTML title (<h1> / .brand-title) — auto-create if missing
+    const titleEl = header.querySelector('h1, .brand-title');
+    const verSel = '#verHistoryBtn, #verBtn, #btnVer, #btnVerPill, #verPillBtn, #openVerBtn, #btnVerHistory, .ver-badge, .ver-pill, .ver-pill-btn, .verPill';
+    const moreMenu = findMoreMenu();
+    let verEl = null;
+    for (const cand of header.querySelectorAll(verSel)) {
+      if (moreMenu && moreMenu.contains(cand)) continue;
+      if (getComputedStyle(cand).display === 'none') continue;
+      verEl = cand;
+      break;
+    }
+    if (titleEl && !verEl) {
+      const vm = (document.title || '').match(/\b(V\d+(?:\.\d+)*)\b/i);
+      if (vm) {
+        verEl = document.createElement('button');
+        verEl.type = 'button';
+        verEl.className = 'ver-pill fq-auto-ver noprint fq-noprint';
+        verEl.title = 'View Version Info';
+        verEl.textContent = vm[1].toUpperCase() + ' ▾';
+        verEl.addEventListener('click', () => openAutoVerModal(vm[1].toUpperCase()));
+      }
+    }
+    if (titleEl && verEl && !titleEl.contains(verEl)) {
+      const tParent = titleEl.parentElement;
+      const alreadyAdjacent = tParent && verEl.parentElement === tParent && titleEl.nextElementSibling === verEl &&
+        getComputedStyle(tParent).display.includes('flex') &&
+        getComputedStyle(tParent).justifyContent !== 'space-between';
+      if (!alreadyAdjacent && tParent) {
+        const row = document.createElement('div');
+        row.className = 'fq-title-row';
+        tParent.insertBefore(row, titleEl);
+        row.appendChild(titleEl);
+        row.appendChild(verEl);
+      }
+    }
+
+    // 2. If tool has NO More menu, keep the single exposed Dark/Light toggle at the far right
+    if (!moreMenu) {
+      const exposed = header.querySelector('.fq-theme-hdr-btn, #themeBtn:not([data-fq-hidden-theme]), #btnTheme:not([data-fq-hidden-theme])');
+      if (exposed && exposed.parentElement && getComputedStyle(exposed).display !== 'none') {
+        exposed.parentElement.appendChild(exposed);
+      }
+    }
+
+    // 3. Tag all standalone Save action buttons across the page so every Save button is uniform rich green
+    tagSaveButtons();
+  }
+
+  function tagSaveButtons() {
+    if (!enabled('green-save') || !document.body) return;
+    const btns = document.querySelectorAll('button');
+    for (const b of btns) {
+      if (b.classList.contains('more-item') || b.getAttribute('role') === 'menuitem') continue;
+      if (b.closest('#moreMenu, .more-menu, .moreMenu, [role="menu"]')) continue;
+      const txt = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/\bsave\b/i.test(txt) && !/\b(pdf|print|saved|clear|delete|reset)\b/i.test(txt)) {
+        b.setAttribute('data-fq-save-btn', '1');
+      }
+    }
+  }
+
+  /* ===== Universal Live Memo Preview Highlight (CoC Suite Standard) ===== */
+  const MEMO_BLOCK_SEL = [
+    '.mp-lh-2', '.mp-lh-3', '.mp-lh-4', '.mp-lh-5',
+    '.mp-suspense', '.mp-sym-row > span',
+    '.mp-block', '.mp-mthru', '.mp-mfor', '.mp-subj',
+    '.mp-p', '.mp-table td',
+    '.mp-auth-line', '.mp-sig > div', '.mp-dual-col > div',
+    '.mp-encls', '.mp-encl', '.mp-dist', '.mp-cf',
+    '.mp-endorse > div', '.mp-decision'
+  ].join(',');
+
+  function initMemoLiveHighlight() {
+    if (!enabled('memo-highlight') || !document.body) return;
+
+    const papers = new WeakMap();
+    let lastUserEditTs = 0;
+    let suppressUntil = 0;
+    let activeInput = null;
+    let hitTimers = new WeakMap();
+
+    const PLACEHOLDER_RE = /\[(?!\s*\])[^\]]{2,}\]/g;
+    const PROMPT_START_RE = /^(?:State|Document|Identify|Provide|Describe|Enter|Insert|Summarize|Explain|List|Outline|Specify|Detail|Briefly)\s+(?:the|any|all|your|each|pertinent|applicable|key|required|specific|governing)\b/i;
+
+    function getBlocks(paper) {
+      return Array.from(paper.querySelectorAll(MEMO_BLOCK_SEL));
+    }
+
+    function snapshotPaper(paper) {
+      return getBlocks(paper).map(el => (el.textContent || '').trim());
+    }
+
+    function collectUntouchedDefaults() {
+      const phrases = [];
+      const symEl = document.getElementById('lh_officeSymbol') || document.getElementById('mf_officeSymbol');
+      if (symEl && !(symEl.value || '').trim()) phrases.push({ text: 'NGCA-UNIT', inputId: symEl.id });
+      const pocEl = document.getElementById('lh_pocLine');
+      if (pocEl && !(pocEl.value || '').trim()) {
+        phrases.push({ text: 'the undersigned at (555) 010-0000 or first.m.last.mil@army.mil', inputId: pocEl.id });
+        phrases.push({ text: '(555) 010-0000', inputId: pocEl.id });
+        phrases.push({ text: 'first.m.last.mil@army.mil', inputId: pocEl.id });
+      }
+      // Untouched instructional sample values inside visible template inputs
+      const dynInputs = document.querySelectorAll('input[id^="df_"], textarea[id^="df_"], input[id^="mf_"], textarea[id^="mf_"], #rt_subject, #m_subj');
+      for (const el of dynInputs) {
+        if (el.offsetParent === null || el.dataset.fqEdited === '1') continue;
+        const v = (el.value || '').trim();
+        if (v.length >= 16 && v.length <= 240 && PROMPT_START_RE.test(v)) {
+          phrases.push({ text: v, inputId: el.id });
+        }
+      }
+      return phrases;
+    }
+
+    function wrapMatchesInNode(txtNode, regex, titleText, inputId) {
+      const text = txtNode.nodeValue;
+      regex.lastIndex = 0;
+      if (!regex.test(text)) return false;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      regex.lastIndex = 0;
+      let m;
+      while ((m = regex.exec(text)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        const span = document.createElement('span');
+        span.className = 'mp-blank fq-mp-blank';
+        span.title = titleText || 'Unfilled field — click to jump to input';
+        if (inputId) span.dataset.fqFor = inputId;
+        span.textContent = m[0];
+        frag.appendChild(span);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      if (txtNode.parentNode) txtNode.parentNode.replaceChild(frag, txtNode);
+      return true;
+    }
+
+    function escRe(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function markBlanks(paper) {
+      // Pass 1: Highlight all [BRACKETED PLACEHOLDERS]
+      const walker = document.createTreeWalker(paper, NodeFilter.SHOW_TEXT, null);
+      const bracketNodes = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        const val = node.nodeValue;
+        if (!val || val.indexOf('[') === -1) continue;
+        const p = node.parentElement;
+        if (!p || p.closest('.mp-blank, .fq-mp-blank, .mp-p2-note, code, script, style')) continue;
+        PLACEHOLDER_RE.lastIndex = 0;
+        if (PLACEHOLDER_RE.test(val)) bracketNodes.push(node);
+      }
+      for (const n of bracketNodes) wrapMatchesInNode(n, PLACEHOLDER_RE, 'Unfilled field — click to edit', '');
+
+      // Pass 2: Highlight untouched default sample/instructional placeholders (e.g., MFR prompts, NGCA-UNIT, sample POC)
+      const defaults = collectUntouchedDefaults();
+      if (defaults.length) {
+        for (const item of defaults) {
+          const w2 = document.createTreeWalker(paper, NodeFilter.SHOW_TEXT, null);
+          const hits = [];
+          let n2;
+          while ((n2 = w2.nextNode())) {
+            const v2 = n2.nodeValue;
+            if (!v2 || v2.indexOf(item.text) === -1) continue;
+            const p2 = n2.parentElement;
+            if (!p2 || p2.closest('.mp-blank, .fq-mp-blank, .mp-p2-note, code, script, style')) continue;
+            hits.push(n2);
+          }
+          const re = new RegExp(escRe(item.text), 'g');
+          for (const hn of hits) wrapMatchesInNode(hn, re, 'Default sample text — click to customize', item.inputId);
+        }
+      }
+      // Make any native .mp-blank spans (e.g., CoC Suite) clickable too
+      paper.querySelectorAll('.mp-blank').forEach(sp => {
+        if (!sp.title) sp.title = 'Unfilled field — click to jump to input';
+      });
+    }
+
+    function findInputForBlank(span) {
+      if (!span) return null;
+      if (span.dataset.fqFor) {
+        const direct = document.getElementById(span.dataset.fqFor);
+        if (direct && direct.offsetParent !== null) return direct;
+      }
+      const clsMatch = [
+        ['.mp-lh-2', ['#lh_orgCommand', '#m_orgComponent', '#mf_orgCommand']],
+        ['.mp-lh-3', ['#lh_unitName', '#m_lhUnit', '#mf_unitName']],
+        ['.mp-lh-4', ['#lh_streetAddress', '#m_addr1', '#mf_streetAddress']],
+        ['.mp-lh-5', ['#lh_cityStateZip', '#m_addr2', '#mf_cityStateZip']],
+        ['.mp-subj', ['#rt_subject', '#m_subj', '#mf_subject']],
+        ['.mp-encls, .mp-encl', ['#rt_encls', '#m_encls', '#mf_encls']],
+        ['.mp-dist', ['#rt_distribution', '#m_cf']],
+        ['.mp-cf', ['#rt_cf', '#m_cf', '#mf_cf']]
+      ];
+      for (const [sel, ids] of clsMatch) {
+        if (span.closest(sel)) {
+          for (const id of ids) {
+            const el = document.querySelector(id);
+            if (el && el.offsetParent !== null) return el;
+          }
+        }
+      }
+      if (span.closest('.mp-sym-row')) {
+        const isFirst = span.closest('.mp-sym-row > span:first-child');
+        const ids = isFirst ? ['#lh_officeSymbol', '#m_sym', '#mf_officeSymbol'] : ['#lh_memoDate', '#m_date', '#mf_memoDate'];
+        for (const id of ids) { const el = document.querySelector(id); if (el && el.offsetParent !== null) return el; }
+      }
+      if (span.closest('.mp-sig')) {
+        const sigDivs = Array.from(span.closest('.mp-sig').children).filter(c => c.tagName === 'DIV' && !c.classList.contains('mp-sig-box'));
+        const idx = sigDivs.findIndex(d => d.contains(span));
+        const idSets = [
+          ['#lh_signerName', '#m_sigName', '#mf_commanderName'],
+          ['#lh_signerRank', '#m_sigRank', '#mf_commanderRank'],
+          ['#lh_signerTitle', '#m_sigTitle', '#mf_signerTitle']
+        ];
+        for (const id of (idSets[idx] || idSets[0])) { const el = document.querySelector(id); if (el && el.offsetParent !== null) return el; }
+      }
+      if (span.closest('.mp-mthru') || (span.closest('.mp-block') && /MEMORANDUM THRU/i.test(span.closest('.mp-block').textContent || ''))) {
+        for (const id of ['#rt_memoThru', '#m_thru', '#mf_memoThru']) { const el = document.querySelector(id); if (el && el.offsetParent !== null) return el; }
+      }
+      if (span.closest('.mp-mfor') || (span.closest('.mp-block') && /MEMORANDUM FOR/i.test(span.closest('.mp-block').textContent || ''))) {
+        for (const id of ['#rt_memoFor', '#m_for', '#mf_memoFor']) { const el = document.querySelector(id); if (el && el.offsetParent !== null) return el; }
+      }
+      // Smart label/placeholder/value match across all visible inputs & textareas
+      const fullTok = (span.textContent || '').trim();
+      const rawTok = fullTok.replace(/^\[|\]$/g, '').trim().toLowerCase();
+      if (rawTok.length >= 2) {
+        const fields = Array.from(document.querySelectorAll('input, textarea, select')).filter(el => el.offsetParent !== null && !el.disabled);
+        // Priority 1: exact value or exact [PLACEHOLDER] inside textarea/input
+        for (const el of fields) {
+          const valRaw = el.value || '';
+          const val = valRaw.trim().toLowerCase();
+          if (val === rawTok || (fullTok.length >= 4 && valRaw.indexOf(fullTok) !== -1)) {
+            return el;
+          }
+        }
+        // Priority 2: matching label or placeholder attribute
+        for (const el of fields) {
+          const ph = (el.getAttribute('placeholder') || '').toLowerCase();
+          const lbl = (el.closest('.field, label, div')?.querySelector('label')?.textContent || '').toLowerCase();
+          if ((lbl && (lbl.includes(rawTok) || rawTok.includes(lbl.replace(/[*:(].*$/, '').trim()))) || (ph && ph.includes(rawTok))) {
+            return el;
+          }
+        }
+      }
+      return null;
+    }
+
+    function ensureQcBadge(paper) {
+      if (document.getElementById('memoQcBadge')) return null;
+      const st = papers.get(paper);
+      if (st && st.qcBadge && document.body.contains(st.qcBadge)) return st.qcBadge;
+      const badge = document.createElement('button');
+      badge.type = 'button';
+      badge.className = 'fq-memo-qc fq-qc-ok fq-noprint noprint';
+      badge.title = 'Click to jump to next unfilled [PLACEHOLDER] in preview';
+      let blankIdx = 0;
+      badge.addEventListener('click', () => {
+        const blanks = paper.querySelectorAll('.mp-blank');
+        if (!blanks.length) {
+          showToast('Memo preview is 100% synced (0 unfilled placeholders).');
+          return;
+        }
+        const target = blanks[blankIdx % blanks.length];
+        blankIdx++;
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const box = target.closest(MEMO_BLOCK_SEL) || target;
+        pulseBlock(box);
+      });
+      const hostPanel = paper.parentElement;
+      const cap = hostPanel ? hostPanel.querySelector('.preview-cap') : null;
+      if (cap) {
+        cap.appendChild(badge);
+      } else if (hostPanel) {
+        const bar = document.createElement('div');
+        bar.className = 'fq-memo-qc-bar fq-noprint noprint';
+        const lbl = document.createElement('span');
+        lbl.style.fontSize = '11.5px';
+        lbl.style.fontWeight = '700';
+        lbl.style.opacity = '0.8';
+        lbl.textContent = 'Live AR 25-50 Preview';
+        bar.appendChild(lbl);
+        bar.appendChild(badge);
+        hostPanel.insertBefore(bar, paper);
+      }
+      if (st) st.qcBadge = badge;
+      return badge;
+    }
+
+    function updateQcBadge(paper) {
+      const badge = ensureQcBadge(paper);
+      if (!badge) return;
+      const count = paper.querySelectorAll('.mp-blank').length;
+      if (count === 0) {
+        badge.className = 'fq-memo-qc fq-qc-ok fq-noprint noprint';
+        badge.textContent = '✓ 100% Synced (0 Blanks)';
+      } else {
+        badge.className = 'fq-memo-qc fq-qc-warn fq-noprint noprint';
+        badge.textContent = '⚠ ' + count + ' Unfilled Field' + (count === 1 ? '' : 's');
+      }
+    }
+
+    function pulseBlock(el) {
+      if (!el) return;
+      el.classList.remove('fq-live-hit');
+      void el.offsetWidth;
+      el.classList.add('fq-live-hit');
+      const prev = hitTimers.get(el);
+      if (prev) clearTimeout(prev);
+      hitTimers.set(el, setTimeout(() => el.classList.remove('fq-live-hit'), 2200));
+    }
+
+    function mapInputToTargets(paper, inp) {
+      if (!inp) return [];
+      const key = ((inp.id || '') + ' ' + (inp.getAttribute('data-memo-meta') || '') + ' ' + (inp.getAttribute('data-s1-key') || '') + ' ' + (inp.getAttribute('data-meta') || '') + ' ' + (inp.name || '')).toLowerCase();
+      const mapRules = [
+        [/orgcommand|orgcomponent/, '.mp-lh-2'],
+        [/unitnamelh|m_lhunit|lh_unit/, '.mp-lh-3'],
+        [/streetaddress|m_addr1|addr1/, '.mp-lh-4'],
+        [/citystatezip|m_addr2|addr2/, '.mp-lh-5'],
+        [/officesymbol|m_sym|\bsym\b/, '.mp-sym-row > span:first-child'],
+        [/memodate|m_date/, '.mp-sym-row > span:last-child'],
+        [/suspense/, '.mp-suspense'],
+        [/memothru|m_thru/, '.mp-mthru, .mp-block'],
+        [/memofor|m_for/, '.mp-mfor, .mp-block'],
+        [/subject|m_subj/, '.mp-subj'],
+        [/authorityline/, '.mp-auth-line'],
+        [/signername|m_signame|commandername/, '.mp-sig > div:first-child'],
+        [/signerrank|m_sigrank|commanderrank/, '.mp-sig > div:nth-child(2)'],
+        [/signertitle|m_sigtitle/, '.mp-sig > div:nth-child(3)'],
+        [/encl/, '.mp-encls, .mp-encl'],
+        [/distribution|\bdist\b/, '.mp-dist, .mp-cf'],
+        [/\bm_cf\b|rt_cf|mf_cf/, '.mp-cf'],
+        [/bodyoverride/, '.mp-body']
+      ];
+      for (const [re, sel] of mapRules) {
+        if (re.test(key)) {
+          let nodes = Array.from(paper.querySelectorAll(sel));
+          if (/memothru|m_thru/.test(key)) nodes = nodes.filter(n => /MEMORANDUM THRU/i.test(n.textContent || ''));
+          else if (/memofor|m_for/.test(key)) nodes = nodes.filter(n => /MEMORANDUM FOR/i.test(n.textContent || ''));
+          if (nodes.length) return nodes;
+        }
+      }
+      // Smart fallback for dynamic template fields: match current value or placeholder text inside .memo-paper
+      const needles = [];
+      const v = (inp.value || '').trim();
+      if (v.length >= 2 && v.length <= 120) needles.push(v);
+      const ph = (inp.getAttribute('placeholder') || '').trim();
+      if (ph.length >= 3 && ph.length <= 80) needles.push(ph);
+      if (needles.length) {
+        const blocks = getBlocks(paper);
+        for (const needle of needles) {
+          const low = needle.toLowerCase();
+          const hits = blocks.filter(b => (b.textContent || '').toLowerCase().includes(low));
+          if (hits.length && hits.length <= 4) return hits;
+        }
+      }
+      return [];
+    }
+
+    function applyFocusGuide(paper, inp) {
+      paper.querySelectorAll('.fq-live-focus').forEach(el => el.classList.remove('fq-live-focus'));
+      if (!inp) return;
+      const targets = mapInputToTargets(paper, inp);
+      targets.forEach(t => t.classList.add('fq-live-focus'));
+    }
+
+    function handlePaperMutation(paper) {
+      const st = papers.get(paper);
+      if (!st || st.busy) return;
+      st.busy = true;
+      try {
+        markBlanks(paper);
+        updateQcBadge(paper);
+
+        const nextSnap = snapshotPaper(paper);
+        const now = Date.now();
+        const isLiveUserEdit = (now - lastUserEditTs) < 800 && now > suppressUntil;
+
+        if (isLiveUserEdit && st.prevSnap.length) {
+          const blocks = getBlocks(paper);
+          const changed = [];
+          if (blocks.length === st.prevSnap.length) {
+            for (let i = 0; i < blocks.length; i++) {
+              if (nextSnap[i] !== st.prevSnap[i]) changed.push(blocks[i]);
+            }
+          } else {
+            const prevSet = new Set(st.prevSnap);
+            for (let i = 0; i < blocks.length; i++) {
+              if (nextSnap[i] && !prevSet.has(nextSnap[i])) changed.push(blocks[i]);
+            }
+          }
+          // Cap at 6 changed blocks so switching templates never flashes the entire document
+          if (changed.length > 0 && changed.length <= 6) {
+            changed.forEach(pulseBlock);
+            const first = changed[0];
+            const rect = first.getBoundingClientRect();
+            const vh = window.innerHeight || 800;
+            if (rect.height > 0 && (rect.top < 40 || rect.bottom > vh - 40)) {
+              first.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }
+        }
+        if (activeInput) applyFocusGuide(paper, activeInput);
+        st.prevSnap = nextSnap;
+      } finally {
+        st.busy = false;
+      }
+    }
+
+    function attachPaper(paper) {
+      if (!paper || papers.has(paper)) return;
+      const st = { prevSnap: [], busy: false, qcBadge: null };
+      papers.set(paper, st);
+      paper.addEventListener('click', (e) => {
+        const sp = e.target && e.target.closest && e.target.closest('.mp-blank');
+        if (!sp) return;
+        const targetInp = findInputForBlank(sp);
+        if (targetInp) {
+          targetInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          targetInp.focus();
+          const tok = (sp.textContent || '').trim();
+          const v = targetInp.value || '';
+          const pos = tok.length >= 4 ? v.indexOf(tok) : -1;
+          if (pos !== -1 && typeof targetInp.setSelectionRange === 'function') {
+            targetInp.setSelectionRange(pos, pos + tok.length);
+          } else if (typeof targetInp.select === 'function') {
+            targetInp.select();
+          }
+          const prevOutline = targetInp.style.outline;
+          targetInp.style.outline = '2.5px solid #d97706';
+          setTimeout(() => { targetInp.style.outline = prevOutline; }, 1400);
+        } else {
+          showToast('Fill in "' + (sp.textContent || '').trim() + '" in the form fields.');
+        }
+      });
+      handlePaperMutation(paper);
+      const obs = new MutationObserver(() => handlePaperMutation(paper));
+      obs.observe(paper, { childList: true, subtree: true, characterData: true });
+    }
+
+    function scanForPapers() {
+      document.querySelectorAll('.memo-paper').forEach(attachPaper);
+    }
+
+    // Track user edits vs template switches
+    const isTemplateSwitchEl = (el) => {
+      if (!el) return false;
+      const id = (el.id || '').toLowerCase();
+      return id === 'memoselect' || id === 'memoformatselect' || id === 'memodraftselect' || id === 'packetselect' || id === 'msunitselect';
+    };
+
+    document.addEventListener('input', (e) => {
+      const t = e.target;
+      if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      if (isTemplateSwitchEl(t)) { suppressUntil = Date.now() + 450; return; }
+      t.dataset.fqEdited = '1';
+      suppressUntil = 0;
+      lastUserEditTs = Date.now();
+      activeInput = t;
+    }, true);
+
+    document.addEventListener('change', (e) => {
+      const t = e.target;
+      if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      if (isTemplateSwitchEl(t)) { suppressUntil = Date.now() + 450; return; }
+      t.dataset.fqEdited = '1';
+      suppressUntil = 0;
+      lastUserEditTs = Date.now();
+      activeInput = t;
+    }, true);
+
+    document.addEventListener('focusin', (e) => {
+      const t = e.target;
+      if (!t || !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || isTemplateSwitchEl(t)) return;
+      activeInput = t;
+      document.querySelectorAll('.memo-paper').forEach(p => {
+        if (p.offsetParent !== null) applyFocusGuide(p, t);
+      });
+    }, true);
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest && e.target.closest('.tpl-card, #btnQuickBlank, #btnBack, [data-tab], .tab-btn');
+      if (btn) {
+        suppressUntil = Date.now() + 450;
+        setTimeout(scanForPapers, 60);
+      }
+    }, true);
+
+    scanForPapers();
+    // Watch for dynamically mounted .memo-paper (e.g., CMDP Job Aid Memo tab)
+    const bodyObs = new MutationObserver(() => {
+      if (document.querySelector('.memo-paper')) scanForPapers();
+    });
+    bodyObs.observe(document.body, { childList: true, subtree: true });
+  }
+
+  /* ===== Layer 2: Automatic Zero-Blend Dark Mode Contrast Guard ===== */
+  function initDarkContrastGuard() {
+    if (!enabled('dark-contrast') || !document.body) return;
+
+    function isDarkActive() {
+      const de = document.documentElement;
+      return de.classList.contains('fq-dark') ||
+        de.getAttribute('data-theme') === 'dark' ||
+        (document.body && document.body.getAttribute('data-theme') === 'dark');
+    }
+
+    function parseRgba(str) {
+      if (!str || str === 'transparent') return [0, 0, 0, 0];
+      const m = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+      if (!m) return null;
+      return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+    }
+
+    function relLum(rgb) {
+      const lin = rgb.map(v => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    }
+
+    function contrastRatio(c1, c2) {
+      const l1 = relLum(c1), l2 = relLum(c2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+
+    function getEffectiveBg(el) {
+      const layers = [];
+      let cur = el;
+      while (cur && cur.nodeType === 1) {
+        const bg = parseRgba(getComputedStyle(cur).backgroundColor);
+        if (bg && bg[3] > 0.01) {
+          layers.push(bg);
+          if (bg[3] >= 0.99) break;
+        }
+        cur = cur.parentElement;
+      }
+      // Composite top-down over deep dark base (#101622)
+      let r = 16, g = 22, b = 34;
+      for (let i = layers.length - 1; i >= 0; i--) {
+        const [lr, lg, lb, a] = layers[i];
+        r = lr * a + r * (1 - a);
+        g = lg * a + g * (1 - a);
+        b = lb * a + b * (1 - a);
+      }
+      return [r, g, b];
+    }
+
+    function hasDirectText(el) {
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return true;
+      for (let n = el.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim().length > 0) return true;
+      }
+      return false;
+    }
+
+    const HEAD_TAGS = new Set(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'STRONG', 'B', 'TH', 'DT', 'SUMMARY', 'LABEL', 'LEGEND']);
+    const KEEP_BG_SEL = '.memo-paper, .printpage, .fq-qr-card, .fq-qr-frame, .cert-box, .ver-badge, .ver-pill, .ver-pill-btn, .btn-gold, .btn.gold, .btn-primary, .copy-btn, .saveBtn, .btn-save, .save-top-btn, [data-fq-save-btn], .pill-btn.gold, .toc-badge, .brand-badge, .icon-btn.gold, .b-amber, .b-warn, .b-y26, .comp-btn.active, .chip.gold.active, mark, [data-fq-keep-bg]';
+    let guardBusy = false;
+    let guardTimer = null;
+
+    function clearFixes() {
+      document.querySelectorAll('[data-fq-fix]').forEach(el => el.removeAttribute('data-fq-fix'));
+      document.querySelectorAll('[data-fq-bg]').forEach(el => el.removeAttribute('data-fq-bg'));
+    }
+
+    function classifyLightBg(rgb) {
+      const [r, g, b] = rgb;
+      if (g > r + 10 && g >= b + 4) return 'ok';
+      if (r > g + 16 && r > b + 16 && g < b + 14) return 'bad';
+      if (r > b + 18 && g > b + 10) return 'warn';
+      if (b > r + 12 && b >= g + 4) return 'info';
+      return 'surface';
+    }
+
+    function runContrastAudit() {
+      if (guardBusy) return;
+      guardBusy = true;
+      try {
+        if (!isDarkActive()) {
+          clearFixes();
+          return;
+        }
+        const nodes = document.body.querySelectorAll('*');
+        // Phase A: Eliminate any blinding white / bright-pastel surfaces in Dark Mode
+        for (let i = 0; i < nodes.length; i++) {
+          const el = nodes[i];
+          const tag = el.tagName;
+          if (!tag || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG' || tag === 'PATH' || tag === 'CANVAS' || tag === 'OPTION' || tag === 'BR' || tag === 'HR' || tag === 'IMG' || tag === 'I') continue;
+          if (el.closest('.memo-paper, .printpage, .fq-qr-card, .cert-box, svg')) continue;
+          if (el.matches(KEEP_BG_SEL)) continue;
+          if (el.hasAttribute('data-fq-bg')) continue;
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const ownBg = parseRgba(cs.backgroundColor);
+          if (ownBg && ownBg[3] > 0.35) {
+            const l = relLum(ownBg);
+            if (l > 0.56) {
+              el.setAttribute('data-fq-bg', classifyLightBg(ownBg));
+            }
+          }
+        }
+        // Phase B: Guarantee soft warm readable words on every painted dark or bright surface
+        for (let i = 0; i < nodes.length; i++) {
+          const el = nodes[i];
+          const tag = el.tagName;
+          if (!tag || tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG' || tag === 'PATH' || tag === 'CANVAS' || tag === 'OPTION' || tag === 'BR' || tag === 'HR' || tag === 'IMG') continue;
+          if (el.closest('.memo-paper, .printpage, .fq-qr-card, .cert-box, svg')) continue;
+          if (!hasDirectText(el)) continue;
+          const cs = getComputedStyle(el);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+          const fg = parseRgba(cs.color);
+          if (!fg) continue;
+          const bg = getEffectiveBg(el);
+          const bgL = relLum(bg);
+          const cr = contrastRatio(fg, bg);
+
+          if (bgL < 0.24 && cr < 5.2) {
+            const fw = parseInt(cs.fontWeight, 10) || 400;
+            const fs = parseFloat(cs.fontSize) || 14;
+            if (HEAD_TAGS.has(tag) || fw >= 600) el.setAttribute('data-fq-fix', 'dark-head');
+            else if (fs <= 12.5) el.setAttribute('data-fq-fix', 'dark-muted');
+            else el.setAttribute('data-fq-fix', 'dark-ink');
+          } else if (bgL > 0.48 && cr < 4.5) {
+            el.setAttribute('data-fq-fix', 'light-ink');
+          }
+        }
+      } finally {
+        guardBusy = false;
+      }
+    }
+
+    function scheduleAudit(delay) {
+      clearTimeout(guardTimer);
+      guardTimer = setTimeout(runContrastAudit, delay || 80);
+    }
+
+    const htmlObs = new MutationObserver(() => {
+      if (!isDarkActive()) clearFixes();
+      else {
+        clearTimeout(guardTimer);
+        runContrastAudit();
+      }
+    });
+    htmlObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+
+    const domObs = new MutationObserver(() => {
+      if (isDarkActive() && !guardBusy) scheduleAudit(60);
+    });
+    domObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+
+    document.addEventListener('click', () => {
+      if (isDarkActive()) scheduleAudit(50);
+    }, true);
+
+    if (isDarkActive()) runContrastAudit();
+  }
+
+  function boot() {
+    initBackToTop();
+    initQrShare();
+    initDarkMode();
+    initUniformHeaderLayout();
+    initDarkContrastGuard();
+    initMemoLiveHighlight();
+    wireBuilderOverrideHooks();
+    initShortcuts();
+  }
+
+  window.FleetQoL = {
+    version: '2.3.1',
+    toast: showToast,
+    findSearch: findPrimarySearchInput,
+    openQr: openQrModal,
+    closeQr: closeQrModal,
+    toggleTheme: toggleTheme,
+    isBuilderOverride: isBuilderOverride,
+    hasQr: !!(window.__FLEET_QR__ && window.__FLEET_QR__.dataUri),
+    skip: [...skipSet]
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+    /* FLEET-QOL-JS:END */
+  </script>
+</body>
+</html>
